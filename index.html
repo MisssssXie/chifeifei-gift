@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#e32a1c" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141a4a" media="(prefers-color-scheme: dark)" />
+  <title>吃肥肥 一年一度交換禮物</title>
+  <meta name="description" content="用注音出題、憑兩個字盲買、現場轉輪盤開獎。先餵飽這隻羊，再揪朋友來交換禮物。" />
+
+  <!-- LINE / 社群分享預覽。正式上線後把 og:image 改成完整網址（https://你的網域/assets/og.png）預覽圖才會出現 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="吃肥肥 一年一度交換禮物" />
+  <meta property="og:description" content="用注音出題、憑兩個字盲買、現場轉輪盤開獎。" />
+  <meta property="og:image" content="https://misssssxie.github.io/chifeifei-gift/assets/og.png" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preload" href="./assets/fonts/goround-ui.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <!-- 朋友名字等未收錄在本地字型的字，才向 Google Fonts 取用 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;900&display=swap" media="print" onload="this.media='all'" />
+</head>
+<body data-scene="lobby">
+  <a class="skip" href="#content">跳到主要內容</a>
+
+  <!-- 開場：像用注音輸入法把名字打出來，點一下可跳過 -->
+  <div id="loadingView" class="loader" role="status" aria-label="吃肥肥，一年一度交換禮物，載入中">
+    <p class="boot-w" aria-hidden="true"><span class="bw" style="--k:0"><i>ㄔ</i><b>吃</b></span><span class="bw" style="--k:1"><i>ㄈ</i><b>肥</b></span><span class="bw" style="--k:2"><i>ㄈ</i><b>肥</b></span><em class="caret"></em></p>
+    <p class="boot-t" aria-hidden="true"><span style="--k:0">一</span><span style="--k:1">年</span><span style="--k:2">一</span><span style="--k:3">度</span><span style="--k:4">交</span><span style="--k:5">換</span><span style="--k:6">禮</span><span style="--k:7">物</span></p>
+  </div>
+
+  <!-- 僅試玩模式顯示 -->
+  <div id="demoBanner" class="demo hidden">
+    <p><strong>試玩模式</strong> 主辦密碼 0405</p>
+    <div class="demo-actions">
+      <button type="button" id="demoSampleRoomBtn">逛示範團</button>
+      <button type="button" id="demoFillAllBtn">全員自動出題</button>
+      <button type="button" id="demoJumpStageBtn">直接開獎</button>
+      <button type="button" id="demoResetBtn">重置</button>
+    </div>
+  </div>
+
+  <header class="nav">
+    <button type="button" class="nav-brand" id="brandHomeBtn" aria-label="回到吃肥肥首頁">
+      <span class="nav-head" id="navHead"></span>
+      <span class="nav-name">吃肥肥</span>
+      <span class="nav-year" id="navYearLabel">2027 丁未羊年</span>
+    </button>
+    <div class="nav-actions">
+      <button type="button" class="chip chip-icon" id="bgmToggleBtn" aria-label="新春配樂" title="新春配樂">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="chip-label" id="bgmLabel">配樂</span>
+      </button>
+      <button type="button" class="chip chip-icon" id="soundToggleBtn" aria-label="切換音效" title="切換音效">
+        <span class="snd" id="soundIcon" aria-hidden="true">
+          <svg class="ic-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M13.500 6.800a4.500 4.500 0 0 1 0 6.400"/><path d="M16 4.500a7.800 7.800 0 0 1 0 11"/></svg>
+          <svg class="ic-off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M14 7.500l4 5m0-5l-4 5"/></svg>
+        </span>
+      </button>
+      <button type="button" class="chip hidden" id="navNewRoomBtn">開新團</button>
+      <button type="button" class="chip chip-ink hidden" id="openAdminBtn">主辦人</button>
+    </div>
+  </header>
+
+  <main id="mainContent" class="hidden">
+    <!-- ============ 首屏：餵羊 ============ -->
+    <section class="hero" id="hero">
+      <div class="wordmark" id="wordmark" aria-hidden="true"><span>吃</span><span>肥</span><span>肥</span></div>
+      <canvas id="sheepCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-left">
+        <h1 id="heroEventTitle">吃肥肥 一年一度交換禮物</h1>
+        <p class="hero-sub" id="heroEventSubtitle">用注音出題，憑兩個字盲買，現場轉輪盤開獎。</p>
+        <a class="btn btn-ink" id="heroCta" href="#createRoomCard">揪一團</a>
+      </div>
+      <div class="hero-right">
+        <p class="feed-count"><b id="feedCount">0</b><span id="feedUnit">個</span></p>
+        <p class="feed-note" id="feedNote" aria-live="polite">點一個注音餵羊</p>
+        <button type="button" class="btn btn-ghost btn-s" id="feedBtn">餵牠吃</button>
+      </div>
+      <span id="heroYearLabel" class="hidden"></span>
+    </section>
+
+    <div id="content"></div>
+
+    <!-- ============ 開團大廳 ============ -->
+    <div id="lobbyStage" class="hidden">
+      <!-- 玩法：開團大廳與團內共用同一份，app.js 的 placeHowTo() 會依階段搬位置 -->
+      <div id="howTo">
+      <!-- 先猜一題 -->
+      <section class="guess" aria-labelledby="guessTitle">
+        <header class="guess-head">
+          <h2 id="guessTitle" class="big">這是什麼禮物？</h2>
+          <p id="guessIntro">每個字只給第一個注音，再加兩個字的提示。朋友收到的線索就這麼多。</p>
+        </header>
+        <div class="guess-board" id="guessBoard"></div>
+        <div class="guess-foot">
+          <p class="guess-hint">提示 <span id="guessHint"></span></p>
+          <div class="row">
+            <button type="button" class="btn btn-ink" id="guessFlipBtn">翻答案</button>
+            <button type="button" class="btn btn-ghost" id="guessNextBtn">換一題</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 三幕 -->
+      <section class="acts" id="acts" aria-label="玩法三步驟">
+        <article class="act act-1">
+          <div class="act-art" aria-hidden="true"><i class="tile">ㄏ</i><i class="tile">ㄌ</i><i class="tile">ㄅ</i><i class="tile">ㄊ</i></div>
+          <h3>出題</h3>
+          <p>把想要的禮物寫成首注音，附上剛好兩個字的提示。</p>
+        </article>
+        <article class="act act-2">
+          <div class="act-art" aria-hidden="true"><div class="packet"><i></i><b>肥</b></div></div>
+          <h3>盲買</h3>
+          <p>抽籤後拆紅包，看著謎題去買。不知道對象是誰，也不能問。</p>
+        </article>
+        <article class="act act-3">
+          <div class="act-art" aria-hidden="true"><div class="mini-wheel"></div></div>
+          <h3>開獎</h3>
+          <p>聚會當天轉輪盤，被抽中的上台解釋：你怎麼會買這個？</p>
+        </article>
+      </section>
+      </div>
+
+
+      <!-- 開團 -->
+      <section id="createRoomCard" class="create" aria-labelledby="createTitle">
+        <h2 id="createTitle" class="big">揪一團</h2>
+        <form id="createRoomForm" novalidate>
+          <p class="madlib-note">畫底色的字都能改，點下去直接打。</p>
+          <div class="madlib">
+            <p>我們是 <span class="nb"><label><span class="sr">活動團名</span><input id="newEventTitle" class="blank" type="text" value="吃肥肥 一年一度交換禮物" placeholder="團名" autocomplete="off" /></label>，</span></p>
+            <p>每人準備 <label><span class="sr">禮物預算</span><input id="newBudget" class="blank" type="text" value="NT$ 500 — 800" autocomplete="off" /></label> <span class="nb">的禮物，</span></p>
+            <p><label><span class="sr">出題截止時間</span><input id="newDeadline" class="blank" type="text" value="2027/01/15 23:59" autocomplete="off" /></label> <span class="nb">前出好題目，</span></p>
+            <p><label><span class="sr">聚會開獎時間</span><input id="newPartyDate" class="blank" type="text" value="2027/01/23 (六) 18:30" autocomplete="off" /></label> <span class="nb">當面開獎。</span></p>
+            <p>主辦密碼是 <span class="nb"><label><span class="sr">主辦人密碼，4 到 8 位數字</span><input id="newAdminPin" class="blank" type="text" inputmode="numeric" maxlength="8" value="0405" autocomplete="off" /></label>，</span>別說出去。</p>
+          </div>
+
+          <div class="pen">
+            <div class="pen-head">
+              <label for="memberAddInput"><strong>把朋友趕進羊圈</strong></label>
+              <span class="count" id="createMemberCount">0 隻</span>
+            </div>
+            <div class="pen-add">
+              <input id="memberAddInput" type="text" class="field" placeholder="輸入名字，可一次貼多個" autocomplete="off" />
+              <button type="button" id="addMemberBtn" class="btn btn-ink">趕進去</button>
+            </div>
+            <div id="createMembersPool" class="pen-yard"></div>
+            <button type="button" id="fillSampleRosterBtn" class="link">先用 8 位範例成員試試看</button>
+          </div>
+
+          <details class="excl">
+            <summary>有人不能互抽？（情侶檔、室友，選填）</summary>
+            <div class="excl-row">
+              <label><span class="sr">成員 A</span><select id="exclSelectA" class="field"></select></label>
+              <span>和</span>
+              <label><span class="sr">成員 B</span><select id="exclSelectB" class="field"></select></label>
+              <button type="button" id="addExclBtn" class="btn btn-ghost">互相避開</button>
+            </div>
+            <div id="createExclPool" class="excl-pool"></div>
+          </details>
+
+          <p id="createRoomError" class="err hidden" role="alert"></p>
+          <button type="submit" id="createRoomSubmitBtn" class="btn-huge"><span>開團，拿網址</span></button>
+        </form>
+      </section>
+
+      <!-- 成團 -->
+      <section id="roomCreatedCard" class="created hidden" aria-labelledby="createdRoomTitle">
+        <h2 class="big" id="createdHeadline">成團！</h2>
+        <p class="created-title" id="createdRoomTitle"></p>
+        <p id="createdRoomSummary"></p>
+        <div class="copy-row">
+          <input id="createdShareUrlInput" type="text" class="field" readonly aria-label="本團專屬網址" />
+          <button type="button" id="copyShareUrlBtn" class="btn btn-ink">複製網址</button>
+        </div>
+        <div class="row">
+          <button type="button" id="copyLineInviteBtn" class="btn btn-ghost">複製 LINE 邀請文</button>
+          <button type="button" id="enterCreatedRoomBtn" class="btn btn-ghost">進入這一團</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 單團舞台 ============ -->
+    <div id="roomStage" class="hidden">
+      <dl id="eventMetaStrip" class="meta">
+        <div><dt>預算</dt><dd id="metaBudget"></dd></div>
+        <div><dt>出題截止</dt><dd id="metaDeadline"></dd></div>
+        <div><dt>開獎聚會</dt><dd id="metaPartyDate"></dd></div>
+        <div><dt>進度</dt><dd id="metaProgress"></dd></div>
+      </dl>
+
+      <!-- 開獎實況 -->
+      <section id="revealedWallSection" class="wall hidden" aria-labelledby="wallTitle">
+        <header class="wall-head">
+          <h2 class="big" id="wallTitle">開獎實況</h2>
+          <div class="wall-side">
+            <p class="wall-count" id="wallRevealCounter"></p>
+            <div class="row">
+              <button type="button" id="refreshWallBtn" class="btn btn-ghost btn-s">重新整理</button>
+              <button type="button" id="toggleStage3ReviewBtn" class="btn btn-ghost btn-s">我抽到哪一題？</button>
+            </div>
+          </div>
+        </header>
+        <div id="revealedWallEmpty" class="wall-empty">
+          <div id="wallEmptySheep"></div>
+          <p>輪盤還沒轉。看著大螢幕，每開一份，答案就會出現在這裡。</p>
+        </div>
+        <div id="revealedWallGrid" class="wall-list"></div>
+      </section>
+
+      <!-- 選名字 -->
+      <section id="identityCard" class="who" aria-labelledby="identityTitle">
+        <header class="who-head">
+          <h2 class="big" id="identityTitle">哪一隻是你？</h2>
+          <p id="namePickerLegend"></p>
+        </header>
+        <div id="nameGrid" class="flock" role="radiogroup" aria-label="本團成員"></div>
+
+        <div id="selectedMemberPanel" class="desk hidden">
+          <div class="desk-who">
+            <div id="selectedSheep"></div>
+            <strong id="selectedNameDisplay"></strong>
+            <span id="selectedStatusBadge"></span>
+          </div>
+
+          <div class="desk-body">
+            <div id="pinVerifyBox" class="pinbox hidden">
+              <label class="q" for="loginPinInput" id="loginPinLabel">輸入你的 4 碼 PIN</label>
+              <div class="copy-row">
+                <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="one-time-code" placeholder="••••" class="field pin" />
+                <button type="button" id="loginPinBtn" class="btn btn-ink"><span id="loginPinBtnText">確認</span></button>
+              </div>
+              <p id="loginPinError" class="err hidden" role="alert"></p>
+              <p class="hint">忘記 PIN 了？請主辦人幫你重設，不會看到你的題目。</p>
+            </div>
+
+            <form id="wishForm" class="wish hidden" novalidate>
+              <div class="wish-block">
+                <label class="q" for="zhuyinInput">你想要的禮物，每個字的第一個注音</label>
+                <p class="hint">例如「哈利波特」寫成 ㄏㄌㄅㄊ，不用聲調。</p>
+                <div id="zhuyinPreviewRow" class="tiles"></div>
+                <div class="zy-row">
+                  <input id="zhuyinInput" type="text" class="field zy" placeholder="ㄏㄌㄅㄊ" autocomplete="off" spellcheck="false" />
+                </div>
+                <div id="zhuyinPad" class="pad" role="group" aria-label="注音鍵盤"></div>
+                <p id="zhuyinError" class="err hidden" role="alert"></p>
+              </div>
+
+              <div class="wish-block">
+                <label class="q" for="hintInput">兩個字的提示</label>
+                <p class="hint">剛好兩個字，例如「魔法」。<span id="hintCounter" class="count">0 / 2</span></p>
+                <div class="hint-row">
+                  <input id="hintInput" type="text" maxlength="4" class="field" placeholder="魔法" autocomplete="off" />
+                  <span class="twin" aria-hidden="true"><i id="twinBox1">？</i><i id="twinBox2">？</i></span>
+                </div>
+                <p id="hintError" class="err hidden" role="alert"></p>
+              </div>
+
+              <div class="wish-block" id="firstTimePinGroup">
+                <label class="q" for="setPinInput">設一組 4 碼 PIN</label>
+                <p class="hint">之後改題目、拆紅包都要用到。</p>
+                <input id="setPinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" class="field pin" />
+                <p id="setPinError" class="err hidden" role="alert"></p>
+              </div>
+
+              <p id="wishFormGlobalError" class="err hidden" role="alert"></p>
+              <button type="submit" id="submitWishBtn" class="btn btn-ink btn-l"><span id="submitWishBtnText">餵給羊</span></button>
+            </form>
+
+            <div id="wishSuccessCard" class="done hidden">
+              <h3 class="q">吃下去了。</h3>
+              <p class="hint">等主辦人抽完籤，再回來這裡拆紅包。抽籤前還能改題目，但要先玩貪吃羊，撐過 <b id="nextEditSec">20</b> 秒才能改。每改一次多 10 秒。</p>
+              <div id="savedZhuyinTiles" class="tiles"></div>
+              <p class="done-hint">提示 <strong id="savedHintStamp"></strong></p>
+              <div class="row">
+                <button type="button" id="editSavedWishBtn" class="btn btn-ghost">改題目</button>
+                <button type="button" id="switchMemberBtn" class="btn btn-ghost">換下一位</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 拆紅包 -->
+      <section id="envelopeStageCard" class="env hidden" aria-labelledby="envTitle">
+        <header class="env-head">
+          <h2 class="big" id="envTitle"><span id="envelopeGiverName"></span>的紅包</h2>
+          <button type="button" id="logoutEnvelopeBtn" class="btn btn-ghost btn-s">關閉</button>
+        </header>
+
+        <div id="redEnvelopeScene" class="env-scene">
+          <div id="redEnvelope" class="hongbao" role="button" tabindex="0" aria-label="拆開紅包">
+            <div class="hb-back"></div>
+            <div class="hb-letter">
+              <span class="hb-code" id="letterDrawCode"></span>
+              <div id="letterZhuyinTiles" class="tiles"></div>
+              <div id="letterHintChars" class="twin"></div>
+            </div>
+            <div class="hb-front"><span class="hb-char">肥</span></div>
+            <div class="hb-flap"></div>
+            <div class="hb-seal" id="waxSealTrigger">開</div>
+          </div>
+          <p id="envelopeTapHint" class="env-tap"></p>
+        </div>
+
+        <div id="openedRiddlePanel" class="riddle hidden">
+          <p class="riddle-code"><span id="scrollDrawCode"></span>　不知道是誰許的，現場才揭曉</p>
+          <div id="scrollZhuyinDisplay" class="riddle-tiles"></div>
+          <div class="riddle-hint"><span>提示</span><div id="scrollHintDisplay" class="twin twin-l"></div></div>
+          <p class="riddle-tip">先截圖，順便記下你的第一直覺。開獎那天要上台講。</p>
+          <details class="own">
+            <summary>看我自己出的題目</summary>
+            <p>注音 <strong id="myOwnZhuyinText"></strong>　提示 <strong id="myOwnHintText"></strong></p>
+          </details>
+        </div>
+      </section>
+
+      <section class="rules hidden" id="rulesCard"><p id="rulesSummaryText"></p></section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <p>吃肥肥，一年一度交換禮物。2027 丁未羊年。</p>
+  </footer>
+
+  <!-- ============ 主辦人控制台 ============ -->
+  <div id="adminModal" class="modal modal-side hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="adminModalTitle">主辦人控制台</h2>
+        <button type="button" class="x" id="closeAdminModal" aria-label="關閉">✕</button>
+      </div>
+
+      <div id="adminLoginPane">
+        <label class="q" for="adminPinInput">輸入開團時設的主辦密碼</label>
+        <div class="copy-row">
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="主辦密碼" class="field" />
+          <button type="button" id="adminAuthBtn" class="btn btn-ink">解鎖</button>
+        </div>
+        <p id="adminLoginError" class="err hidden" role="alert"></p>
+      </div>
+
+      <div id="adminDashboardPane" class="hidden">
+        <section class="ad ad-phase">
+          <h3>現在進行到</h3>
+          <div class="seg">
+            <button type="button" class="phase-switch-btn" data-set-phase="1"><b>出題</b><span>開放填寫</span></button>
+            <button type="button" class="phase-switch-btn" data-set-phase="2"><b>盲買</b><span>開放拆紅包</span></button>
+            <button type="button" class="phase-switch-btn" data-set-phase="3"><b>開獎</b><span>大螢幕輪盤</span></button>
+          </div>
+        </section>
+
+        <section class="ad ad-now" id="adminStageConsole">
+          <div id="adminControlPhase1">
+            <p class="ad-guide" id="adminPhase1Guide"></p>
+            <div class="row">
+              <button type="button" id="runDrawBtn" class="btn btn-ink">隨機配對</button>
+              <button type="button" id="adminGoPhase2Btn" class="btn btn-ghost hidden">進入盲買階段</button>
+            </div>
+            <p class="hint" id="adminExclusionInfo"></p>
+          </div>
+          <div id="adminControlPhase2" class="hidden">
+            <p class="ad-guide" id="adminPhase2Guide"></p>
+            <div class="row">
+              <button type="button" id="adminGoPhase3Btn" class="btn btn-ink">聚會到了，進入開獎</button>
+              <button type="button" id="runRedrawPhase2Btn" class="btn btn-danger">重新配對</button>
+            </div>
+            <p class="hint" id="adminEnvelopeInfo"></p>
+          </div>
+          <div id="adminControlPhase3" class="hidden">
+            <p class="ad-guide" id="adminPhase3Guide"></p>
+            <div class="row">
+              <button type="button" id="launchTheaterBtn" class="btn btn-ink btn-l">啟動大螢幕輪盤</button>
+              <button type="button" id="resetRevealsBtn" class="btn btn-danger">歸零開獎紀錄</button>
+            </div>
+            <p class="hint" id="adminRevealInfo"></p>
+          </div>
+          <p id="adminActionMsg" class="ad-msg hidden" role="status"></p>
+        </section>
+
+        <section class="ad ad-setup">
+          <details class="setup" id="adminSettings">
+            <summary><h3>活動設定</h3><span class="setup-now" id="adminSettingsNow"></span><b class="btn btn-ghost btn-s">修改</b></summary>
+            <form id="adminSettingsForm" class="setup-form" novalidate>
+              <label class="wide">團名<input id="setTitle" class="field" type="text" autocomplete="off" /></label>
+              <label class="wide">每人預算<input id="setBudget" class="field" type="text" autocomplete="off" /></label>
+              <label>出題截止<input id="setDeadline" class="field" type="text" placeholder="待公布" autocomplete="off" /></label>
+              <label>開獎聚會<input id="setPartyDate" class="field" type="text" placeholder="待公布" autocomplete="off" /></label>
+              <label class="wide">換主辦密碼（不換就留空）<input id="setAdminPin" class="field" type="text" inputmode="numeric" maxlength="8" placeholder="4 到 8 位數字" autocomplete="off" /></label>
+              <p id="adminSettingsError" class="err hidden wide" role="alert"></p>
+              <button type="submit" id="adminSettingsSave" class="btn btn-ink wide">儲存設定</button>
+            </form>
+          </details>
+        </section>
+
+        <section class="ad ad-people">
+          <div class="ad-row"><h3 id="adminProgressTitle"></h3><span class="count" id="adminProgressCount"></span></div>
+          <div id="adminProgressList" class="ad-list"></div>
+          <div id="adminMemberManageSection" class="copy-row">
+            <input id="adminAddMemberInput" type="text" class="field" placeholder="補加朋友，可一次貼多個" aria-label="補加成員" />
+            <button type="button" id="adminAddMemberBtn" class="btn btn-ghost">加入</button>
+          </div>
+          <div id="adminExclSection" class="ad-excl">
+            <h4>有人不能互抽？</h4>
+            <div id="adminExclPool" class="excl-pool"></div>
+            <div class="excl-row">
+              <label><span class="sr">成員 A</span><select id="adminExclA" class="field"></select></label>
+              <span>和</span>
+              <label><span class="sr">成員 B</span><select id="adminExclB" class="field"></select></label>
+              <button type="button" id="adminAddExclBtn" class="btn btn-ghost">互相避開</button>
+            </div>
+            <p id="adminExclError" class="err hidden" role="alert"></p>
+          </div>
+        </section>
+
+        <section class="ad ad-share">
+          <div class="ad-row"><h3>邀請網址</h3><span class="hint" id="adminRoomIdTag"></span></div>
+          <div class="copy-row">
+            <input id="adminShareUrlInput" type="text" class="field" readonly aria-label="本團專屬網址" />
+            <button type="button" id="adminCopyUrlBtn" class="btn btn-ghost">複製</button>
+            <button type="button" id="adminCopyInviteBtn" class="btn btn-ghost">邀請文</button>
+          </div>
+        </section>
+
+        <section class="ad ad-spoiler">
+          <div class="ad-row"><h3>緊急明細</h3><button type="button" id="toggleSpoilerBtn" class="btn btn-danger btn-s">顯示明細</button></div>
+          <p class="hint">含所有人的 PIN、題目和配對，打開就會被劇透。</p>
+          <div id="spoilerTableWrap" class="table-wrap hidden"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 大螢幕開獎 ============ -->
+  <div id="theaterOverlay" class="theater hidden" role="dialog" aria-modal="true" aria-label="大螢幕開獎" data-act="idle">
+    <canvas id="confettiCanvas" class="confetti" aria-hidden="true"></canvas>
+    <header class="th-bar">
+      <strong id="theaterCounterText"></strong>
+      <div class="nav-actions">
+        <button type="button" class="chip chip-icon" id="theaterBgmBtn" aria-label="新春配樂"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="chip-label" id="theaterBgmLabel">配樂</span></button>
+        <button type="button" class="chip chip-icon" id="theaterSoundBtn" aria-label="切換音效">
+          <span class="snd" id="theaterSoundIcon" aria-hidden="true">
+            <svg class="ic-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M13.500 6.800a4.500 4.500 0 0 1 0 6.400"/><path d="M16 4.500a7.800 7.800 0 0 1 0 11"/></svg>
+            <svg class="ic-off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M14 7.500l4 5m0-5l-4 5"/></svg>
+          </span>
+        </button>
+        <button type="button" class="chip" id="theaterHistoryBtn">紀錄 <b id="theaterRevealedBadge">0</b></button>
+        <button type="button" class="chip" id="theaterFullscreenBtn">全螢幕</button>
+        <button type="button" class="chip" id="exitTheaterBtn">離開</button>
+      </div>
+    </header>
+
+    <div id="theaterStage" class="th-stage">
+      <div class="th-wheel">
+        <canvas id="rouletteCanvas" width="1600" height="1600"></canvas>
+        <div id="roulettePointer" class="th-pointer" aria-hidden="true"></div>
+        <button type="button" id="spinWheelBtn" class="th-spin" aria-label="轉動輪盤"><b id="spinBtnChar">轉</b><span id="spinBtnSub">空白鍵</span></button>
+      </div>
+
+      <div class="th-side">
+        <div id="theaterIdleState" class="th-idle">
+          <h2 id="theaterIdleTitle">下一個<br />是誰？</h2>
+          <p id="rouletteStatusLine"></p>
+        </div>
+
+        <div id="theaterActiveCard" class="th-active hidden">
+          <div class="th-top">
+            <p class="th-giver"><b id="stageGiverName"></b><span>上台</span></p>
+            <p class="th-hint"><span>提示</span><b id="stageHintWord"></b></p>
+          </div>
+          <p class="th-kicker" id="alignmentKicker"></p>
+          <div id="stageAlignmentGrid" class="th-tiles"></div>
+
+          <div id="stagePreRevealPane" class="th-ctrl">
+            <p>請 <strong id="stageGiverInline"></strong> 拿出禮物，說說看為什麼買這個。</p>
+            <button type="button" id="breakSealRevealBtn" class="btn btn-ink btn-l">是誰許的願？</button>
+          </div>
+
+          <div id="stagePostRevealPane" class="th-ctrl hidden">
+            <p class="th-wisher"><span>許願的是</span><b id="stageWisherName"></b><span>上台領獎，公布答案。</span></p>
+            <form id="liveAnswerForm" class="copy-row">
+              <input id="liveAnswerInput" type="text" class="field" placeholder="輸入正確答案，按 Enter" aria-label="真實禮物名稱" autocomplete="off" />
+              <button type="submit" id="applyAnswerBtn" class="btn btn-ink">對答案</button>
+              <button type="button" id="nextRouletteRoundBtn" class="btn btn-ghost">抽下一位</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="theaterFinaleCard" class="th-finale hidden">
+          <h2>大家都<br />吃肥肥了</h2>
+          <p>所有謎題和答案都存好了，手機上隨時可以回味。</p>
+          <button type="button" id="viewAllRevealedBtn" class="btn btn-ink btn-l">看全部結果</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="theaterHistoryDrawer" class="drawer hidden">
+      <div class="sheet-head"><h2>開獎紀錄</h2><button type="button" id="closeDrawerBtn" class="x" aria-label="關閉">✕</button></div>
+      <div id="theaterHistoryList"></div>
+    </aside>
+  </div>
+
+  <!-- ============ 確認本人 ============ -->
+  <div id="identityConfirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="identityConfirmTitle">
+    <div class="ask">
+      <div id="confirmSheep"></div>
+      <h2 id="identityConfirmTitle">你真的是<strong id="confirmTargetName"></strong>？</h2>
+      <p>送出後這個名字就會用你的 PIN 鎖住。選錯的話，請主辦人幫忙重設。之後想改題目，要先玩貪吃羊撐過 20 秒，每改一次再多 10 秒。</p>
+      <div class="row">
+        <button type="button" id="confirmIdentitySubmitBtn" class="btn btn-ink"><span id="confirmIdentitySubmitText">是我本人</span></button>
+        <button type="button" id="cancelIdentityConfirmBtn" class="btn btn-ghost">選錯了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 貪吃羊（改題目的懲罰） ============ -->
+  <div id="gameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+    <div class="game">
+      <div class="game-hud">
+        <p class="game-time"><b id="gameTime">20</b> 秒</p>
+        <div class="game-food" id="gameFood"><span>肚子</span><i></i></div>
+        <button type="button" id="gameQuitBtn" class="btn btn-ghost btn-s">不改了</button>
+      </div>
+      <div class="game-wrap" id="gameWrap">
+        <canvas id="gameBoard" tabindex="-1" role="img" aria-label="貪吃羊遊戲，用方向鍵或滑動帶羊吃注音"></canvas>
+        <div class="game-card" id="gameCard" aria-live="polite">
+          <h2 id="gameTitle"></h2>
+          <p id="gameText"></p>
+          <button type="button" id="gameStartBtn" class="btn btn-ink">開始</button>
+        </div>
+      </div>
+      <p class="game-keys">方向鍵或 WASD 轉彎</p>
+      <div class="game-pad" id="gamePad">
+        <button type="button" data-d="up" aria-label="上"></button>
+        <button type="button" data-d="left" aria-label="左"></button>
+        <button type="button" data-d="down" aria-label="下"></button>
+        <button type="button" data-d="right" aria-label="右"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toasts" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

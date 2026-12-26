@@ -1,0 +1,75 @@
+/* 吃肥肥設計變數。一個場景一種底色：開團紅、出題粉、盲買黃、開獎紅 */
+@font-face {
+  /* Chiron GoRound TC（OFL 1.1）可變字重子集，收錄本站介面用字；其餘字由 Google Fonts 補上 */
+  font-family: 'GoRound';
+  src: url('../assets/fonts/goround-ui.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* 固定色：貼紙、按鍵、紅包這類「物件」，深淺色都不變 */
+  --red: #e32a1c;
+  --pink: #ff9fcb;
+  --yellow: #ffc91f;
+  --ink: #2a0a12;
+  --white: #fff;
+
+  /* 隨手機深淺色切換：底色、文字、面板 */
+  --g-red: #e32a1c;
+  --g-pink: #ff9fcb;
+  --g-yellow: #ffc91f;
+  --text: #2a0a12;
+  --solid: #2a0a12;
+  --on-solid: #fff;
+  --surface: #fff;
+  --surface-2: #fff0f6;
+  --input: #fff;
+  --accent: #e32a1c;
+  --hot: #e32a1c;
+  --bad: #b3101c;
+  --night: #2a0a12;
+  --fence: #fff;
+  --leg: #2a0a12;
+
+  --field: var(--g-red);
+  --mark: var(--pink);
+  --on: var(--white);
+
+  --font: 'GoRound', 'Chiron GoRound TC', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --gut: max(clamp(18px, 4vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --top: env(safe-area-inset-top, 0px);
+  --btm: env(safe-area-inset-bottom, 0px);
+  --out: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --boing: cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+[data-scene='p1'] { --field: var(--g-pink); --mark: var(--red); --on: var(--text); }
+[data-scene='p2'] { --field: var(--g-yellow); --mark: var(--red); --on: var(--text); }
+[data-scene='p3'] { --field: var(--g-red); --mark: var(--yellow); --on: var(--white); }
+
+/* 夜間：關燈後的羊圈。從首屏到頁尾都是同一個深夜藍，只有卡片亮一階；不把紅粉黃壓暗，讓它們留在大字和物件上發亮 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #12143a;
+    --g-red: #141a4a;
+    --g-pink: #141a4a;
+    --g-yellow: #141a4a;
+    --text: #fff6e6;
+    --solid: #fff6e6;
+    --on-solid: #141a4a;
+    --surface: #222a72;
+    --surface-2: #0e1338;
+    --input: #0a0e2b;
+    --accent: #ff9fcb;
+    --hot: #ffc91f;
+    --bad: #ffa39a;
+    --night: #090c26;
+    --fence: #aab4ff;
+    --leg: #d98aa6;
+  }
+  [data-scene='p1'] { --mark: var(--pink); }
+  [data-scene='p2'] { --mark: var(--yellow); }
+}
