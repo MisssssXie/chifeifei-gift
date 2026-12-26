@@ -25,10 +25,15 @@ const FESTIVE_MELODY = [
   [783.99, 1], [587.33, 0.5], [523.25, 0.5], [523.25, 2]
 ];
 
+const MUTE_KEY = 'chifeifei_muted';
+function readMuted() {
+  try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { return false; }
+}
+
 class FestiveAudioEngine {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.muted = readMuted(); // 關過聲音的人，下次打開維持關閉
     this.bgmPlaying = false;
     this._bgmTimer = null;
     this._bgmStep = 0;
@@ -42,7 +47,7 @@ class FestiveAudioEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running' && !document.hidden) {
       this.ctx.resume().catch(() => {});
     }
     if (!this._noiseBuffer && this.ctx) {
@@ -57,40 +62,42 @@ class FestiveAudioEngine {
     return this.ctx;
   }
 
-  setMuted(muted) {
-    this.muted = Boolean(muted);
-    if (this.muted) {
-      this.stopBgm();
-    }
-  }
-
   isMuted() {
     return this.muted;
   }
 
+  /** 一顆喇叭管全部：音效和配樂一起開關 */
   toggleMute() {
     this.muted = !this.muted;
+    try { localStorage.setItem(MUTE_KEY, this.muted ? '1' : '0'); } catch (_) {}
     if (this.muted) {
       this.stopBgm();
     } else {
-      // 取消靜音立刻給一聲喜氣叮噹回饋，讓使用者馬上聽到聲音！
-      this.playSuccessChime();
+      this.playSuccessChime(); // 馬上給一聲，知道真的開了
+      this.startBgm();
     }
     return this.muted;
   }
 
-  isBgmPlaying() {
-    return this.bgmPlaying;
-  }
-
-  toggleBgm() {
-    if (this.bgmPlaying) {
-      this.stopBgm();
-      return false;
-    }
-    this.muted = false;
-    this.startBgm();
-    return true;
+  /**
+   * 預設就播配樂。多數瀏覽器規定使用者碰過畫面才准出聲，
+   * 所以先試一次，被擋就等第一次點擊或按鍵；離開分頁時暫停。
+   */
+  autoplay(isToggle) {
+    if (!this.muted) this.startBgm();
+    const events = ['pointerup', 'touchend', 'click', 'keydown'];
+    const wake = (e) => {
+      if (isToggle(e.target)) return; // 第一下就按喇叭是要關掉，別先響一聲
+      if (this.muted) return;
+      this.ensureContext();
+      if (this.ctx?.state === 'running') events.forEach((n) => removeEventListener(n, wake, true));
+    };
+    events.forEach((n) => addEventListener(n, wake, true));
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx) return;
+      if (document.hidden) this.ctx.suspend().catch(() => {});
+      else if (!this.muted) this.ctx.resume().catch(() => {});
+    });
   }
 
   startBgm() {
@@ -98,8 +105,6 @@ class FestiveAudioEngine {
     if (!ctx || this.bgmPlaying) return;
     this.bgmPlaying = true;
     this._bgmStep = 0;
-    // 開場先敲一聲輕盈喜氣小鑼
-    this.playMiniGong(0.08);
     this._scheduleNextBgmNote();
   }
 
@@ -111,8 +116,13 @@ class FestiveAudioEngine {
 
   _scheduleNextBgmNote() {
     if (!this.bgmPlaying || this.muted) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
+    const ctx = this.ctx;
+    // 還不准出聲或切到別的分頁：先等著，不然音符會全部擠在恢復的那一刻
+    if (ctx.state !== 'running') {
+      this._bgmTimer = setTimeout(() => this._scheduleNextBgmNote(), 200);
+      return;
+    }
+    if (this._bgmStep === 0) this.playMiniGong(0.08); // 開場先敲一聲小鑼
 
     const [freq, beats] = FESTIVE_MELODY[this._bgmStep % FESTIVE_MELODY.length];
     const beatMs = 235;

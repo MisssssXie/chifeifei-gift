@@ -138,6 +138,8 @@ async function loadBootstrap(isInitial = false) {
       $('loadingView').classList.add('is-out');
       cheer();
       startFades();
+      $('soundTip').classList.add('is-on');
+      setTimeout(() => $('soundTip').classList.remove('is-on'), 9000);
       setTimeout(() => $('loadingView').remove(), 900);
     }
     setupWallPolling();
@@ -1831,36 +1833,24 @@ function bindEvents() {
   $('brandHomeBtn').addEventListener('click', () => navigateToRoom(''));
   $('navNewRoomBtn').addEventListener('click', () => navigateToRoom(''));
 
-  // 音效與喜慶過年配樂開關同步
+  // 一顆喇叭同時管音效和配樂；首頁和大螢幕各一顆，狀態同步
+  const soundBtns = [$('soundToggleBtn'), $('theaterSoundBtn')];
   const syncSoundUI = () => {
     const muted = audio.isMuted();
-    const bgmOn = audio.isBgmPlaying();
-    $('soundIcon').classList.toggle('is-muted', muted);
-    $('theaterSoundIcon').classList.toggle('is-muted', muted);
-    $('bgmToggleBtn')?.classList.toggle('is-playing', bgmOn);
-    $('theaterBgmBtn')?.classList.toggle('is-playing', bgmOn);
-    if ($('bgmLabel')) $('bgmLabel').textContent = bgmOn ? '播放中' : '配樂';
-    if ($('theaterBgmLabel')) $('theaterBgmLabel').textContent = bgmOn ? '播放中' : '配樂';
+    soundBtns.forEach((b) => {
+      b.classList.toggle('is-muted', muted);
+      b.setAttribute('aria-pressed', String(!muted));
+    });
+    $('soundTip').textContent = muted ? '點擊後可開啟音效' : '點擊後可關閉音效';
   };
-  $('bgmToggleBtn')?.addEventListener('click', () => {
-    const on = audio.toggleBgm();
-    syncSoundUI();
-    showToast(on ? '配樂開了。' : '配樂停了。');
-  });
-  $('theaterBgmBtn')?.addEventListener('click', () => {
-    const on = audio.toggleBgm();
-    syncSoundUI();
-    showToast(on ? '配樂開了。' : '配樂停了。');
-  });
-  $('soundToggleBtn').addEventListener('click', () => {
+  soundBtns.forEach((b) => b.addEventListener('click', () => {
     audio.toggleMute();
     syncSoundUI();
-    showToast(audio.isMuted() ? '已靜音。' : '音效開了。');
-  });
-  $('theaterSoundBtn').addEventListener('click', () => {
-    audio.toggleMute();
-    syncSoundUI();
-  });
+    $('soundTip').classList.remove('is-on');
+    showToast(audio.isMuted() ? '聲音關了。' : '聲音開了。');
+  }));
+  syncSoundUI();
+  audio.autoplay((t) => soundBtns.some((b) => b.contains(t)));
 
   // 全站主要按鈕加入清脆木魚／鈴鐺互動音回饋
   document.addEventListener('click', (e) => {
@@ -1869,8 +1859,6 @@ function bindEvents() {
     if (
       btn.id === 'soundToggleBtn' ||
       btn.id === 'theaterSoundBtn' ||
-      btn.id === 'bgmToggleBtn' ||
-      btn.id === 'theaterBgmBtn' ||
       btn.id === 'spinWheelBtn' ||
       btn.id === 'feedBtn' ||
       btn.classList.contains('flip') ||

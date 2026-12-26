@@ -114,12 +114,10 @@ body { padding-top: var(--top); }
 .chip { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 99px; font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 2.5px currentColor; transition: font-weight .25s, transform .35s var(--boing); }
 
 .chip-ink { background: var(--solid); color: var(--on-solid); box-shadow: none; }
-.bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
-.bars i { width: 4px; height: 40%; border-radius: 2px; background: currentColor; }
-.bars i:nth-child(2) { height: 100%; } .bars i:nth-child(3) { height: 65%; }
-.is-playing .bars i { animation: eq .5s ease-in-out infinite alternate; }
-.is-playing .bars i:nth-child(2) { animation-delay: -.3s; } .is-playing .bars i:nth-child(3) { animation-delay: -.15s; }
-@keyframes eq { from { height: 25%; } to { height: 100%; } }
+.snd-wrap { position: relative; display: inline-flex; }
+.snd-tip { position: absolute; z-index: 2; top: calc(100% + 12px); right: 0; padding: 9px 15px; border-radius: 14px; background: var(--solid); color: var(--on-solid); font-size: 15px; font-weight: 700; line-height: 1.4; white-space: nowrap; pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(-8px) scale(.9); transform-origin: calc(100% - 22px) 0; transition: opacity .25s, transform .45s var(--boing), visibility 0s .25s; }
+.snd-tip::before { content: ''; position: absolute; top: -7px; right: 15px; border: 7px solid transparent; border-top-width: 0; border-bottom: 8px solid var(--solid); }
+.snd-tip.is-on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .ic-off, .is-muted .ic-on { display: none; } .is-muted .ic-off { display: block; }
 
 /* ---------- 首屏 ---------- */
@@ -386,7 +384,7 @@ section { padding: clamp(64px, 9vw, 140px) var(--gut); }
   .btn:hover:not(:disabled) { font-weight: 900; transform: scale(1.06, 1.1); }
   .demo-actions button:hover { font-weight: 900; color: var(--yellow); }
   .nav-brand:hover .nav-head svg { transform: rotate(-12deg) scale(1.15); }
-  .chip:hover { font-weight: 900; transform: scale(1.06); }
+  .chip:hover { font-weight: 900; transform: scale(1.06); } .snd-wrap:hover .snd-tip { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
   .flip:hover .flip-in { transform: rotateY(-22deg) rotateX(8deg); }
   .flip.is-open:hover .flip-in { transform: rotateY(164deg) rotateX(6deg); }
   .acts:not(.acts-s) .act:hover { flex-grow: 1.45; }
@@ -437,7 +435,7 @@ section { padding: clamp(64px, 9vw, 140px) var(--gut); }
   .th-giver b { font-size: clamp(46px, 9svh, 88px); }
   .toasts { bottom: auto; top: calc(14px + var(--top)); }
   .field { min-height: 58px; }
-  .nav-year, .chip-label { display: none; } .chip { padding: 0 14px; }
+  .nav-year { display: none; } .chip { padding: 0 14px; }
   .hero, body:not([data-scene='lobby']) .hero { height: calc(100svh - var(--bar, 0px) - var(--top)); min-height: 540px; max-height: 900px; }
   .wordmark, body:not([data-scene='lobby']) .wordmark { top: 74px; font-size: 34.5vw; }
   .hero-left { width: auto; right: var(--gut); bottom: 22px; } .hero h1 { max-width: 12em; } .hero-sub { margin: 6px 0 14px; max-width: 21em; }

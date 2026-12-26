@@ -52,16 +52,12 @@
       <span class="nav-year" id="navYearLabel">2027 丁未羊年</span>
     </button>
     <div class="nav-actions">
-      <button type="button" class="chip chip-icon" id="bgmToggleBtn" aria-label="新春配樂" title="新春配樂">
-        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="chip-label" id="bgmLabel">配樂</span>
-      </button>
-      <button type="button" class="chip chip-icon" id="soundToggleBtn" aria-label="切換音效" title="切換音效">
-        <span class="snd" id="soundIcon" aria-hidden="true">
+      <span class="snd-wrap"><button type="button" class="chip chip-icon" id="soundToggleBtn" aria-label="音效與配樂" aria-describedby="soundTip">
+        <span class="snd" aria-hidden="true">
           <svg class="ic-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M13.500 6.800a4.500 4.500 0 0 1 0 6.400"/><path d="M16 4.500a7.800 7.800 0 0 1 0 11"/></svg>
           <svg class="ic-off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M14 7.500l4 5m0-5l-4 5"/></svg>
         </span>
-      </button>
+      </button><span class="snd-tip" id="soundTip" role="tooltip">點擊後可關閉音效</span></span>
       <button type="button" class="chip hidden" id="navNewRoomBtn">開新團</button>
       <button type="button" class="chip chip-ink hidden" id="openAdminBtn">主辦人</button>
     </div>
@@ -444,9 +440,8 @@
     <header class="th-bar">
       <strong id="theaterCounterText"></strong>
       <div class="nav-actions">
-        <button type="button" class="chip chip-icon" id="theaterBgmBtn" aria-label="新春配樂"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="chip-label" id="theaterBgmLabel">配樂</span></button>
-        <button type="button" class="chip chip-icon" id="theaterSoundBtn" aria-label="切換音效">
-          <span class="snd" id="theaterSoundIcon" aria-hidden="true">
+        <button type="button" class="chip chip-icon" id="theaterSoundBtn" aria-label="音效與配樂">
+          <span class="snd" aria-hidden="true">
             <svg class="ic-on" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M13.500 6.800a4.500 4.500 0 0 1 0 6.400"/><path d="M16 4.500a7.800 7.800 0 0 1 0 11"/></svg>
             <svg class="ic-off" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.500v11L6 12H3z" fill="currentColor"/><path d="M14 7.500l4 5m0-5l-4 5"/></svg>
           </span>
