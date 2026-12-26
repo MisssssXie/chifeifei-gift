@@ -39,7 +39,7 @@ export function openSnake(seconds, onWin) {
   $('gameModal').classList.remove('hidden');
   deal();
   mode = 'ready';
-  say(`想改願望？\n先撐過 ${goal / 1000} 秒`, '吃注音會變長。撞到柵欄、咬到自己、太久沒吃都算輸。每改一次多 10 秒。', '開始');
+  say(`想改願望？\n先撐過 ${goal / 1000} 秒`, '吃注音會變長。撞到柵欄、咬到自己、太久沒吃都算輸。每改一次多 1 秒。', '開始');
   fit();
 }
 

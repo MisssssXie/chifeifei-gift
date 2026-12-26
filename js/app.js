@@ -628,8 +628,8 @@ function handleSelectName(participant) {
   panel.scrollIntoView({ behavior: 'smooth', block: window.innerWidth < 860 ? 'start' : 'nearest' });
 }
 
-/** 第一次改要撐 20 秒，之後每改過一次多 10 秒 */
-const gameSeconds = (edits) => 20 + 10 * (Number(edits) || 0);
+/** 第一次改要撐 20 秒，之後每改過一次多 1 秒 */
+const gameSeconds = (edits) => 20 + (Number(edits) || 0);
 
 /** 改願望的懲罰：每次都要先玩贏貪吃羊，才開表單 */
 function editAfterGame(wish) {
