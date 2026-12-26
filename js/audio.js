@@ -25,15 +25,11 @@ const FESTIVE_MELODY = [
   [783.99, 1], [587.33, 0.5], [523.25, 0.5], [523.25, 2]
 ];
 
-const MUTE_KEY = 'chifeifei_muted';
-function readMuted() {
-  try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (_) { return false; }
-}
-
 class FestiveAudioEngine {
   constructor() {
     this.ctx = null;
-    this.muted = readMuted(); // 關過聲音的人，下次打開維持關閉
+    this.muted = false;
+    this.onChange = () => {}; // 真的出聲或停下時通知畫面
     this.bgmPlaying = false;
     this._bgmTimer = null;
     this._bgmStep = 0;
@@ -46,6 +42,7 @@ class FestiveAudioEngine {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
+      this.ctx.onstatechange = () => this.onChange();
     }
     if (this.ctx.state !== 'running' && !document.hidden) {
       this.ctx.resume().catch(() => {});
@@ -66,17 +63,22 @@ class FestiveAudioEngine {
     return this.muted;
   }
 
-  /** 一顆喇叭管全部：音效和配樂一起開關 */
-  toggleMute() {
-    this.muted = !this.muted;
-    try { localStorage.setItem(MUTE_KEY, this.muted ? '1' : '0'); } catch (_) {}
-    if (this.muted) {
+  /** 真的聽得到才算開著；被瀏覽器擋住時不算 */
+  isAudible() {
+    return !this.muted && this.ctx?.state === 'running';
+  }
+
+  /** 一顆喇叭管全部：聽得到就關，聽不到就開 */
+  toggleSound() {
+    if (this.isAudible()) {
+      this.muted = true;
       this.stopBgm();
     } else {
+      this.muted = false;
       this.playSuccessChime(); // 馬上給一聲，知道真的開了
       this.startBgm();
     }
-    return this.muted;
+    this.onChange();
   }
 
   /**
@@ -84,13 +86,11 @@ class FestiveAudioEngine {
    * 所以先試一次，被擋就等第一次點擊或按鍵；離開分頁時暫停。
    */
   autoplay(isToggle) {
-    if (!this.muted) this.startBgm();
-    const events = ['pointerup', 'touchend', 'click', 'keydown'];
+    this.startBgm();
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
     const wake = (e) => {
-      if (isToggle(e.target)) return; // 第一下就按喇叭是要關掉，別先響一聲
-      if (this.muted) return;
-      this.ensureContext();
-      if (this.ctx?.state === 'running') events.forEach((n) => removeEventListener(n, wake, true));
+      if (this.isAudible()) events.forEach((n) => removeEventListener(n, wake, true));
+      else if (!this.muted && !isToggle(e.target)) this.ensureContext(); // 喇叭自己會處理
     };
     events.forEach((n) => addEventListener(n, wake, true));
     document.addEventListener('visibilitychange', () => {

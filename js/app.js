@@ -138,8 +138,6 @@ async function loadBootstrap(isInitial = false) {
       $('loadingView').classList.add('is-out');
       cheer();
       startFades();
-      $('soundTip').classList.add('is-on');
-      setTimeout(() => $('soundTip').classList.remove('is-on'), 9000);
       setTimeout(() => $('loadingView').remove(), 900);
     }
     setupWallPolling();
@@ -510,7 +508,7 @@ function renderTopAndHero() {
     3: allOut ? '全部開完了，誰買給誰、答案是什麼都在下面。' : '開獎中。看大螢幕，答案會同步到這裡。'
   }[currentPhase];
   if (currentPhase < 3) $('heroEventSubtitle').insertAdjacentHTML('beforeend', ' <button type="button" class="how-link">怎麼玩？</button>');
-  $('heroCta').textContent = { 1: missing > 0 && !state.lastSavedWish ? '我要出題' : '改我的題目', 2: state.loggedInUser?.assignment?.openedEnvelope ? '看我的謎題' : '拆我的紅包', 3: allOut ? '看結果' : '看開獎' }[currentPhase];
+  $('heroCta').textContent = { 1: missing > 0 && !state.lastSavedWish ? '開始許願' : '改我的題目', 2: state.loggedInUser?.assignment?.openedEnvelope ? '看我的謎題' : '拆我的紅包', 3: allOut ? '看結果' : '看開獎' }[currentPhase];
   const n = currentPhase === 3 ? stats.revealedCount : stats.submittedCount;
   $('feedCount').textContent = n;
   $('feedUnit').textContent = `/ ${stats.total}`;
@@ -1835,22 +1833,30 @@ function bindEvents() {
 
   // 一顆喇叭同時管音效和配樂；首頁和大螢幕各一顆，狀態同步
   const soundBtns = [$('soundToggleBtn'), $('theaterSoundBtn')];
+  let tipTimer = 0, wasOn = null;
   const syncSoundUI = () => {
-    const muted = audio.isMuted();
+    if (document.hidden) return; // 離開分頁只是暫停
+    const on = audio.isAudible();
     soundBtns.forEach((b) => {
-      b.classList.toggle('is-muted', muted);
-      b.setAttribute('aria-pressed', String(!muted));
+      b.classList.toggle('is-muted', !on);
+      b.setAttribute('aria-pressed', String(on));
     });
-    $('soundTip').textContent = muted ? '點擊後可開啟音效' : '點擊後可關閉音效';
+    const tip = $('soundTip');
+    tip.textContent = on ? '點擊後可關閉音效' : audio.isMuted() ? '點擊後可開啟音效' : '點一下，音樂就開始';
+    if (on === wasOn) return;
+    wasOn = on;
+    clearTimeout(tipTimer);
+    tip.classList.toggle('is-on', !audio.isMuted()); // 自己關掉的就不再提示
+    if (on) tipTimer = setTimeout(() => tip.classList.remove('is-on'), 9000);
   };
   soundBtns.forEach((b) => b.addEventListener('click', () => {
-    audio.toggleMute();
-    syncSoundUI();
-    $('soundTip').classList.remove('is-on');
+    audio.toggleSound();
     showToast(audio.isMuted() ? '聲音關了。' : '聲音開了。');
   }));
-  syncSoundUI();
+  audio.onChange = syncSoundUI;
   audio.autoplay((t) => soundBtns.some((b) => b.contains(t)));
+  // 開場動畫播完才顯示提示，9 秒從那時候算
+  state.intro.then(() => { wasOn = null; syncSoundUI(); });
 
   // 全站主要按鈕加入清脆木魚／鈴鐺互動音回饋
   document.addEventListener('click', (e) => {
