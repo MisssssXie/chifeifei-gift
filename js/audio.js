@@ -25,6 +25,40 @@ const FESTIVE_MELODY = [
   [783.99, 1], [587.33, 0.5], [523.25, 0.5], [523.25, 2]
 ];
 
+/**
+ * iPhone 側邊切到靜音時，網頁合成的聲音預設會被一起關掉；影音播放則不受影響。
+ * 新版 iOS 直接宣告這是「播放」；舊版沒有這個設定，靠同時播一段無聲音檔達到同樣效果。
+ */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let hush = null;
+
+function silentClip() {
+  const n = 4000, b = new DataView(new ArrayBuffer(44 + n)); // 8kHz、8 位元、0.5 秒
+  const text = (at, t) => [...t].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); b.setUint32(4, 36 + n, true); text(8, 'WAVEfmt ');
+  b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true);
+  text(36, 'data'); b.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+  const el = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })));
+  el.loop = true;
+  el.disableRemotePlayback = true;
+  el.setAttribute('playsinline', '');
+  return el;
+}
+
+/** on 必須在點擊當下呼叫；關掉時把手機還給原本在播的 App */
+function ignoreSilentSwitch(on) {
+  if (!IS_IOS) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (_) {}
+  if (on) {
+    hush ??= silentClip();
+    if (hush.paused) hush.play().catch(() => {}); // 還沒點過畫面會被擋，下一次點擊再試
+  } else {
+    hush?.pause();
+  }
+}
+
 class FestiveAudioEngine {
   constructor() {
     this.ctx = null;
@@ -38,6 +72,7 @@ class FestiveAudioEngine {
 
   ensureContext() {
     if (this.muted) return null;
+    if (!document.hidden && (!this.ctx || this.ctx.state !== 'running' || hush?.paused)) ignoreSilentSwitch(true);
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
@@ -73,6 +108,7 @@ class FestiveAudioEngine {
     if (this.isAudible()) {
       this.muted = true;
       this.stopBgm();
+      ignoreSilentSwitch(false);
     } else {
       this.muted = false;
       this.playSuccessChime(); // 馬上給一聲，知道真的開了
@@ -88,15 +124,19 @@ class FestiveAudioEngine {
   autoplay(isToggle) {
     this.startBgm();
     const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
-    const wake = (e) => {
-      if (this.isAudible()) events.forEach((n) => removeEventListener(n, wake, true));
-      else if (!this.muted && !isToggle(e.target)) this.ensureContext(); // 喇叭自己會處理
+    const wake = (e) => { // 一直留著：iPhone 切走再回來，常要再點一下才肯出聲
+      if (this.muted || isToggle(e.target)) return; // 喇叭自己會處理
+      if (!this.isAudible() || hush?.paused) this.ensureContext();
     };
     events.forEach((n) => addEventListener(n, wake, true));
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
-      if (document.hidden) this.ctx.suspend().catch(() => {});
-      else if (!this.muted) this.ctx.resume().catch(() => {});
+      if (document.hidden) {
+        this.ctx.suspend().catch(() => {});
+        ignoreSilentSwitch(false);
+      } else if (!this.muted) {
+        this.ensureContext();
+      }
     });
   }
 
@@ -378,7 +418,7 @@ class FestiveAudioEngine {
   }
 
   /**
-   * 喜慶金幣叮噹＋迎春三音（用於送出題目、開團成功、配對完成）
+   * 喜慶金幣叮噹＋迎春三音（用於送出願望、開團成功、配對完成）
    */
   playSuccessChime() {
     const ctx = this.ensureContext();

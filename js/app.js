@@ -167,7 +167,7 @@ function swapScene(update) {
 
 /**
  * 玩法說明。大廳：猜題＋三步驟大圖放最前面。
- * 團內：三步驟縮小移到首屏下方兼當進度條；猜題只在出題階段出現，教大家怎麼寫題目。
+ * 團內：三步驟縮小移到首屏下方兼當進度條；猜題只在許願階段出現，教大家怎麼寫願望。
  */
 function placeHowTo(phase) {
   const how = $('howTo');
@@ -175,7 +175,7 @@ function placeHowTo(phase) {
   if (how.parentNode !== parent) parent.insertBefore(how, before);
   how.classList.toggle('hidden', phase > 1);
   $('guessIntro').textContent = phase
-    ? '這題是範例。每個字只給第一個注音，再加兩個字的提示，抽到你的人就只看得到這些。'
+    ? '這個願望是範例。每個字只給第一個注音，再加兩個字的提示，抽到你的人就只看得到這些。'
     : '每個字只給第一個注音，再加兩個字的提示。朋友收到的線索就這麼多。';
   const acts = $('acts');
   const home = phase ? $('roomStage') : how;
@@ -219,7 +219,7 @@ async function refreshRoom() {
     resetMember();
     applyBootstrap(fresh);
     setupWallPolling();
-    showToast(`現在是${{ 1: '出題', 2: '盲買', 3: '開獎' }[now]}階段。`);
+    showToast(`現在是${{ 1: '許願', 2: '盲買', 3: '開獎' }[now]}階段。`);
   } catch (_) {}
 }
 
@@ -413,7 +413,7 @@ async function handleCreateRoomSubmit(e) {
     $('heroCta').textContent = '拿網址';
     $('roomCreatedCard').classList.remove('hidden');
     $('createdRoomTitle').textContent = eventTitle;
-    $('createdRoomSummary').textContent = `${state.draftMembers.length} 位成員，團號 ${res.roomId}。把網址丟進群組，大家點開選自己的名字就能出題。你自己也要進去出一題。`;
+    $('createdRoomSummary').textContent = `${state.draftMembers.length} 位成員，團號 ${res.roomId}。把網址丟進群組，大家點開選自己的名字就能許願。你自己也要進去許一個。`;
     $('createdShareUrlInput').value = shareUrl;
     $('roomCreatedCard').scrollIntoView({ block: 'start' });
     cheer();
@@ -429,10 +429,10 @@ function buildLineInviteMessage(info) {
   return [
     `🧧【${info.title}】丁未羊年開團囉！`,
     `💰 禮物預算：${info.budget}`,
-    info.deadline ? `⏰ 出題截止：${info.deadline}` : '',
+    info.deadline ? `⏰ 許願截止：${info.deadline}` : '',
     info.partyDate ? `🎉 交換日期：${info.partyDate}` : '',
     ``,
-    `📌 玩法：點下方網址選自己的名字，設定 4 碼 PIN，填入「純注音題目」＋「剛好兩字提示詞」！抽籤後完全匿名盲買，現場轉俄羅斯輪盤上台解說心路歷程再揭曉領獎 🎰`,
+    `📌 玩法：點下方網址選自己的名字，設定 4 碼 PIN，填入「純注音願望」＋「剛好兩字提示詞」！抽籤後完全匿名盲買，現場轉俄羅斯輪盤上台解說心路歷程再揭曉領獎 🎰`,
     `👉 ${info.shareUrl}`
   ]
     .filter((line) => line !== '')
@@ -474,7 +474,7 @@ function renderTopAndHero() {
     setHeroTitle('吃肥肥 一年一度交換禮物');
     $('heroEventSubtitle').textContent = state.bootstrap?.roomNotFound
       ? '找不到這一團。請跟主辦人確認網址有沒有複製完整，或自己揪一團。'
-      : '用注音出題，憑兩個字盲買，現場轉輪盤開獎。';
+      : '用注音許願，憑兩個字盲買，現場轉輪盤開獎。';
     $('heroCta').textContent = '揪一團';
     $('feedCount').textContent = '0';
     $('feedUnit').textContent = '個';
@@ -489,7 +489,7 @@ function renderTopAndHero() {
   $('metaBudget').textContent = config.budget || 'NT$ 500 — 800';
   $('metaDeadline').textContent = config.deadline || '待公布';
   $('metaPartyDate').textContent = config.party_date || '待公布';
-  $('metaProgress').textContent = `${stats.submittedCount} / ${stats.total} 已出題`;
+  $('metaProgress').textContent = `${stats.submittedCount} / ${stats.total} 已許願`;
   // 預設規則跟上面的三步驟重複，主辦人在試算表改過才顯示
   const rules = config.rules_summary || '';
   $('rulesSummaryText').textContent = rules;
@@ -498,17 +498,17 @@ function renderTopAndHero() {
   const currentPhase = Number(config.phase) || 1;
   const missing = stats.total - stats.submittedCount;
   const allOut = stats.total > 0 && stats.revealedCount >= stats.total;
-  // 各階段只留用得到的資訊：截止日與出題進度過了出題就收起來，開獎當天整條收起
+  // 各階段只留用得到的資訊：截止日與許願進度過了許願就收起來，開獎當天整條收起
   $('metaDeadline').parentNode.classList.toggle('hidden', currentPhase !== 1);
   $('metaProgress').parentNode.classList.toggle('hidden', currentPhase !== 1);
   $('eventMetaStrip').classList.toggle('hidden', currentPhase === 3);
   $('heroEventSubtitle').textContent = {
-    1: missing > 0 ? `每多一個人出題，羊就胖一圈。還差\u00a0${missing}\u00a0位。` : '全員出題完成，等主辦人抽籤。',
-    2: '抽完籤了。拆開紅包，看著謎題去買禮物。',
+    1: missing > 0 ? `每多一個人許願，羊就胖一圈。還差\u00a0${missing}\u00a0位。` : '全員許願完成，等主辦人抽籤。',
+    2: '抽完籤了。拆開紅包，看著願望去買禮物。',
     3: allOut ? '全部開完了，誰買給誰、答案是什麼都在下面。' : '開獎中。看大螢幕，答案會同步到這裡。'
   }[currentPhase];
   if (currentPhase < 3) $('heroEventSubtitle').insertAdjacentHTML('beforeend', ' <button type="button" class="how-link">怎麼玩？</button>');
-  $('heroCta').textContent = { 1: missing > 0 && !state.lastSavedWish ? '開始許願' : '改我的題目', 2: state.loggedInUser?.assignment?.openedEnvelope ? '看我的謎題' : '拆我的紅包', 3: allOut ? '看結果' : '看開獎' }[currentPhase];
+  $('heroCta').textContent = { 1: missing > 0 && !state.lastSavedWish ? '開始許願' : '改我的願望', 2: state.loggedInUser?.assignment?.openedEnvelope ? '看我抽到的願望' : '拆我的紅包', 3: allOut ? '看結果' : '看開獎' }[currentPhase];
   const n = currentPhase === 3 ? stats.revealedCount : stats.submittedCount;
   $('feedCount').textContent = n;
   $('feedUnit').textContent = `/ ${stats.total}`;
@@ -535,17 +535,17 @@ function renderPhaseViews() {
   const reviewBtn = $('toggleStage3ReviewBtn');
   if (reviewBtn) {
     reviewBtn.textContent = state.stage3ReviewOpen || showingEnvelope
-      ? '收起謎題'
-      : '我抽到哪一題？';
-    // 全部開完後答案都在牆上，不必再找題目
+      ? '收起願望'
+      : '我抽到什麼願望？';
+    // 全部開完後答案都在牆上，不必再找願望
     const { revealedCount, total } = state.bootstrap.stats;
     reviewBtn.classList.toggle('hidden', revealedCount >= total && !state.stage3ReviewOpen && !showingEnvelope);
   }
 
   const copy = {
-    1: ['哪一隻是你？', '點自己的名字出題。毛蓬蓬的已經吃飽了，光溜溜的還沒。'],
+    1: ['哪一隻是你？', '點自己的名字許願。毛蓬蓬的已經吃飽了，光溜溜的還沒。'],
     2: ['哪一隻是你？', '點自己的名字，輸入 PIN 拆紅包。'],
-    3: ['我抽到哪一題？', '點自己的名字，輸入 PIN 再看一次你抽到的謎題。']
+    3: ['我抽到什麼願望？', '點自己的名字，輸入 PIN 再看一次你抽到的願望。']
   }[phase];
   $('identityTitle').textContent = copy[0];
   $('namePickerLegend').textContent = copy[1];
@@ -578,7 +578,7 @@ function renderNameGrid() {
           : '還沒吃'
         : p.hasPin
           ? '有紅包'
-          : '沒出題';
+          : '沒許願';
 
     btn.innerHTML = `
       ${sheepSvg(p.name, p.submitted)}
@@ -618,10 +618,10 @@ function handleSelectName(participant) {
     openWishForm(true, '', '');
   } else {
     $('selectedStatusBadge').textContent =
-      phase === 1 ? '已經出過題了' : '你的紅包在等你';
+      phase === 1 ? '已經許過願了' : '你的紅包在等你';
     $('loginPinLabel').textContent =
-      phase === 1 ? '改題目要先輸入 PIN，再玩贏貪吃羊' : '輸入 PIN，拿你的紅包';
-    $('loginPinBtnText').textContent = phase === 1 ? '改題目' : '拿紅包';
+      phase === 1 ? '改願望要先輸入 PIN，再玩贏貪吃羊' : '輸入 PIN，拿你的紅包';
+    $('loginPinBtnText').textContent = phase === 1 ? '改願望' : '拿紅包';
     $('pinVerifyBox').classList.remove('hidden');
     setTimeout(() => $('loginPinInput').focus({ preventScroll: true }), 60);
   }
@@ -631,11 +631,11 @@ function handleSelectName(participant) {
 /** 第一次改要撐 20 秒，之後每改過一次多 10 秒 */
 const gameSeconds = (edits) => 20 + 10 * (Number(edits) || 0);
 
-/** 改題目的懲罰：每次都要先玩贏貪吃羊，才開表單 */
+/** 改願望的懲罰：每次都要先玩贏貪吃羊，才開表單 */
 function editAfterGame(wish) {
   openSnake(gameSeconds(wish.editCount), () => {
     openWishForm(false, wish.zhuyinPrompt, wish.hintWord);
-    showToast('可以改題目了。');
+    showToast('可以改願望了。');
     $('wishForm').scrollIntoView({ block: 'nearest' });
     $('zhuyinInput').focus({ preventScroll: true });
   });
@@ -650,7 +650,7 @@ function openWishForm(isFirstTime, initialZhuyin = '', initialHint = '') {
   $('setPinInput').value = '';
   $('zhuyinInput').value = initialZhuyin;
   $('hintInput').value = initialHint;
-  $('submitWishBtnText').textContent = isFirstTime ? '餵給羊' : '更新題目';
+  $('submitWishBtnText').textContent = isFirstTime ? '餵給羊' : '更新願望';
 
   clearInlineError('setPinError');
   clearInlineError('zhuyinError');
@@ -775,7 +775,7 @@ async function handleSubmitWish(e) {
     hintWord: hCheck.value
   };
 
-  // 首次出題落印前，跳出防手滑「確認是本人」彈窗，避免誤選別人名字設 PIN
+  // 首次許願落印前，跳出防手滑「確認是本人」彈窗，避免誤選別人名字設 PIN
   if (isFirstTime) {
     state.pendingWishPayload = payload;
     $('confirmTargetName').textContent = state.selectedName;
@@ -807,7 +807,7 @@ async function executeWishSubmit(payload) {
     state.pendingWishPayload = null;
 
     audio.playSuccessChime();
-    showToast(`${payload.name} 的題目吃下去了！`);
+    showToast(`${payload.name} 的願望吃下去了！`);
 
     $('wishForm').classList.add('hidden');
     $('wishSuccessCard').classList.remove('hidden');
@@ -994,7 +994,7 @@ async function openAdminModal() {
     $('adminLoginPane').classList.add('hidden');
     $('adminDashboardPane').classList.remove('hidden');
     renderAdminDashboard();
-    // 背景自動拉取最新出題／拆紅包／開獎進度，確保控場資料永遠最新
+    // 背景自動拉取最新許願／拆紅包／開獎進度，確保控場資料永遠最新
     try {
       const fresh = await callApi('adminAuth', {
         roomId: state.roomId,
@@ -1080,11 +1080,11 @@ function renderAdminDashboard() {
   $('adminExclusionInfo').textContent = exText;
 
   if (unsubmittedList.length > 0) {
-    $('adminPhase1Guide').textContent = `還缺 ${unsubmittedList.map((p) => p.name).join('、')}。全員出題後就能配對。`;
+    $('adminPhase1Guide').textContent = `還缺 ${unsubmittedList.map((p) => p.name).join('、')}。全員許願後就能配對。`;
   } else if (data.drawReady) {
     $('adminPhase1Guide').textContent = '配對完成。進入盲買階段後，大家就能拆紅包。';
   } else {
-    $('adminPhase1Guide').textContent = `${total} 位都出題了，可以配對。`;
+    $('adminPhase1Guide').textContent = `${total} 位都許願了，可以配對。`;
   }
   $('runDrawBtn').textContent = data.drawReady
     ? '重新配對'
@@ -1094,7 +1094,7 @@ function renderAdminDashboard() {
   // 階段二控場資訊（匿名盲買期：追蹤誰還沒拆紅包，不出現輪盤鈕）
   $('adminEnvelopeInfo').textContent = `${openedList.length} / ${total} 位拆過紅包。`;
   if (!data.drawReady) {
-    $('adminPhase2Guide').textContent = '還沒配對，朋友看不到題目。先按配對。';
+    $('adminPhase2Guide').textContent = '還沒配對，朋友看不到願望。先按配對。';
   } else if (unopenedList.length > 0) {
     $('adminPhase2Guide').textContent = `還沒拆紅包：${unopenedList.map((p) => p.name).join('、')}。聚會當天再進入開獎。`;
   } else {
@@ -1108,7 +1108,7 @@ function renderAdminDashboard() {
   const remainingReveal = Math.max(0, total - revealedList.length);
   $('adminRevealInfo').textContent = `${revealedList.length} / ${total} 位已開獎。`;
   if (!data.drawReady) {
-    $('adminPhase3Guide').textContent = '還沒配對。先切回出題階段按「隨機配對」。';
+    $('adminPhase3Guide').textContent = '還沒配對。先切回許願階段按「隨機配對」。';
   } else if (remainingReveal > 0) {
     $('adminPhase3Guide').textContent = `還有 ${remainingReveal} 位待抽。接上電視，按下面開始轉。`;
   } else {
@@ -1118,7 +1118,7 @@ function renderAdminDashboard() {
 
   // 進度標題與徽章依目前階段聚焦，一眼看懂重點
   if (phase === 1) {
-    $('adminProgressTitle').textContent = '誰出題了';
+    $('adminProgressTitle').textContent = '誰許願了';
     $('adminProgressCount').textContent = `${submittedList.length} / ${total}`;
   } else if (phase === 2) {
     $('adminProgressTitle').textContent = '誰拆紅包了';
@@ -1134,7 +1134,7 @@ function renderAdminDashboard() {
     .map((p) => {
       const tags = [];
       if (phase === 1) {
-        tags.push(p.submitted ? '<span class="p-tag ok">已出題</span>' : '<span class="p-tag">尚未出題</span>');
+        tags.push(p.submitted ? '<span class="p-tag ok">已許願</span>' : '<span class="p-tag">尚未許願</span>');
         if (p.hasAssignment) tags.push('<span class="p-tag gold">已配對</span>');
       } else if (phase === 2) {
         if (!p.hasAssignment) {
@@ -1156,9 +1156,9 @@ function renderAdminDashboard() {
 
       let resetBtnHtml = '';
       if (phase === 1 && (p.hasPin || p.submitted)) {
-        resetBtnHtml = `<button type="button" class="reset-member-mini" data-admin-reset-full="${escapeHtml(p.name)}" title="清空這個人的 PIN 和題目，讓本人重填">清空重填</button>`;
+        resetBtnHtml = `<button type="button" class="reset-member-mini" data-admin-reset-full="${escapeHtml(p.name)}" title="清空這個人的 PIN 和願望，讓本人重填">清空重填</button>`;
       } else if (phase === 2 && p.hasPin) {
-        resetBtnHtml = `<button type="button" class="reset-member-mini" data-admin-reset-pin="${escapeHtml(p.name)}" title="換一組新 PIN，題目和配對都保留">重設 PIN</button>`;
+        resetBtnHtml = `<button type="button" class="reset-member-mini" data-admin-reset-pin="${escapeHtml(p.name)}" title="換一組新 PIN，願望和配對都保留">重設 PIN</button>`;
       }
 
       return `
@@ -1188,7 +1188,7 @@ function renderAdminDashboard() {
 async function handleAdminResetFull(targetName) {
   if (
     !confirm(
-      `確定要幫「${targetName}」清空 4 碼 PIN 與已填題目嗎？\n\n清空後（過程全程零劇透），「${targetName}」本人就能重新選自己名字、設新 PIN 並填題目！`
+      `確定要幫「${targetName}」清空 4 碼 PIN 與已填願望嗎？\n\n清空後（過程全程零劇透），「${targetName}」本人就能重新選自己名字、設新 PIN 並填願望！`
     )
   ) {
     return;
@@ -1206,8 +1206,8 @@ async function handleAdminResetFull(targetName) {
     renderTopAndHero();
     renderPhaseViews();
     const extra = res.clearedDraw ? '（先前預跑的配對已一併清除，待補填後請重新配對）' : '';
-    setAdminFeedback(`已清空「${targetName}」的 PIN 與題目${extra}！請通知本人重新填寫。`);
-    showToast(`已清空「${targetName}」的 PIN 與題目，本人現在可重新填寫！`);
+    setAdminFeedback(`已清空「${targetName}」的 PIN 與願望${extra}！請通知本人重新填寫。`);
+    showToast(`已清空「${targetName}」的 PIN 與願望，本人現在可重新填寫！`);
   } catch (err) {
     showToast(err.message, true);
   }
@@ -1216,7 +1216,7 @@ async function handleAdminResetFull(targetName) {
 async function handleAdminResetPinOnly(targetName) {
   const suggested = String(Math.floor(1000 + Math.random() * 9000));
   const newPin = prompt(
-    `幫「${targetName}」重設一組新的 4 碼臨時 PIN（完全不劇透、保留原本題目與配對紅包）：`,
+    `幫「${targetName}」重設一組新的 4 碼臨時 PIN（完全不劇透、保留原本願望與配對紅包）：`,
     suggested
   );
   if (newPin === null) return;
@@ -1236,7 +1236,7 @@ async function handleAdminResetPinOnly(targetName) {
     state.adminData = res.admin;
     state.bootstrap = res.admin.bootstrap;
     renderAdminDashboard();
-    setAdminFeedback(`已將「${targetName}」的 PIN 重設為 ${cleanPin}（題目與紅包配對皆完整保留）。`);
+    setAdminFeedback(`已將「${targetName}」的 PIN 重設為 ${cleanPin}（願望與紅包配對皆完整保留）。`);
     showToast(`「${targetName}」的新 PIN 已設為 ${cleanPin}，快告訴本人去拆紅包吧！`);
   } catch (err) {
     showToast(err.message, true);
@@ -1402,7 +1402,7 @@ async function handleRunDraw(requireOverwriteConfirm = false) {
   if (
     requireOverwriteConfirm &&
     state.adminData?.drawReady &&
-    !confirm('目前已經在「階段二（盲買期）」，重新洗牌配對將會覆蓋所有人的紅包題目！確定要重新洗牌嗎？')
+    !confirm('目前已經在「階段二（盲買期）」，重新配對會換掉所有人抽到的願望！確定要重新洗牌嗎？')
   ) {
     return;
   }
@@ -1456,7 +1456,7 @@ async function handleSetPhase(targetPhase) {
     setupWallPolling();
     audio.playSuccessChime();
     const names = {
-      1: '出題階段',
+      1: '許願階段',
       2: '盲買階段',
       3: '開獎階段'
     };
@@ -1494,7 +1494,7 @@ async function handleToggleSpoilers() {
           <tr>
             <th>姓名</th>
             <th>PIN</th>
-            <th>注音題目</th>
+            <th>注音願望</th>
             <th>提示詞</th>
             <th>買給誰</th>
             <th>籤號</th>
@@ -1508,7 +1508,7 @@ async function handleToggleSpoilers() {
             <tr>
               <td><strong>${escapeHtml(r.name)}</strong></td>
               <td data-l="PIN"><code>${escapeHtml(r.pin || '—')}</code></td>
-              <td data-l="注音題目">${escapeHtml(r.zhuyinPrompt || '—')}</td>
+              <td data-l="注音願望">${escapeHtml(r.zhuyinPrompt || '—')}</td>
               <td data-l="提示詞">${escapeHtml(r.hintWord || '—')}</td>
               <td data-l="買給誰">${escapeHtml(r.assignedTo || '—')}</td>
               <td data-l="籤號">${escapeHtml(r.drawCode || '—')}</td>
@@ -1528,7 +1528,7 @@ async function handleToggleSpoilers() {
 }
 
 async function handleResetReveals() {
-  if (!confirm('確定要將本團的「現場開獎狀態」與「現場輸入答案」歸零嗎？（不會清除題目與配對結果，適合彩排後歸零）')) {
+  if (!confirm('確定要將本團的「現場開獎狀態」與「現場輸入答案」歸零嗎？（不會清除願望與配對結果，適合彩排後歸零）')) {
     return;
   }
   try {
@@ -1686,7 +1686,7 @@ function renderActiveRoundCard(animateAnswer = false) {
 
   $('alignmentKicker').textContent = round.realAnswer
     ? '答案是'
-    : '抽到的謎題';
+    : '抽到的願望';
 
   const pairs = alignZhuyinWithAnswer(round.zhuyinPrompt, round.realAnswer);
   const grid = $('stageAlignmentGrid');
@@ -2128,7 +2128,7 @@ function bindEvents() {
     renderTopAndHero();
     renderPhaseViews();
     audio.playSuccessChime();
-    showToast('全員出題完成。打開右上「主辦人」就能配對。');
+    showToast('全員許願完成。打開右上「主辦人」就能配對。');
   });
 
   $('demoJumpStageBtn')?.addEventListener('click', async () => {

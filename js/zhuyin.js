@@ -9,7 +9,7 @@ const ZHUYIN_TONE_RE = /[ˊˇˋ˙]/;
 const ZHUYIN_SYMBOL_RE = /[\u3105-\u3129]/;
 
 /**
- * 嚴格檢查「注音題目」：只能輸入每個字的第一個注音（ㄅ–ㄩ），不可輸入聲調、中文字或英數
+ * 嚴格檢查「注音願望」：只能輸入每個字的第一個注音（ㄅ–ㄩ），不可輸入聲調、中文字或英數
  */
 export function validateZhuyinPrompt(raw) {
   const value = String(raw || '').trim();
@@ -61,7 +61,7 @@ export function validateHintWord(raw) {
 }
 
 /**
- * 切分注音題目：每個注音符號獨立成一格（例如 ㄏㄌㄅㄊ → ['ㄏ','ㄌ','ㄅ','ㄊ']）
+ * 切分注音願望：每個注音符號獨立成一格（例如 ㄏㄌㄅㄊ → ['ㄏ','ㄌ','ㄅ','ㄊ']）
  */
 export function tokenizeZhuyin(raw) {
   const compact = String(raw || '').replace(/[\s\u3000]+/g, '');
@@ -70,7 +70,7 @@ export function tokenizeZhuyin(raw) {
 }
 
 /**
- * 將「首注音題目」與「現場輸入的真實中文答案」進行 1 對 1 逐字精準對齊
+ * 將「首注音願望」與「現場輸入的真實中文答案」進行 1 對 1 逐字精準對齊
  * 例如：ㄏㄌㄅㄊ + 哈利波特 → [{zhuyin:'ㄏ',char:'哈'}, {zhuyin:'ㄌ',char:'利'}, ...]
  */
 export function alignZhuyinWithAnswer(zhuyinPrompt, realAnswer = '') {

@@ -1,4 +1,4 @@
-/** 貪吃羊：改題目前的懲罰。撐過指定秒數才會呼叫 onWin */
+/** 貪吃羊：改願望前的懲罰。撐過指定秒數才會呼叫 onWin */
 import { audio } from './audio.js';
 import { headSvg } from './flock.js';
 import { pauseHero } from './lobby.js';
@@ -39,7 +39,7 @@ export function openSnake(seconds, onWin) {
   $('gameModal').classList.remove('hidden');
   deal();
   mode = 'ready';
-  say(`想改題目？\n先撐過 ${goal / 1000} 秒`, '吃注音會變長。撞到柵欄、咬到自己、太久沒吃都算輸。每改一次多 10 秒。', '開始');
+  say(`想改願望？\n先撐過 ${goal / 1000} 秒`, '吃注音會變長。撞到柵欄、咬到自己、太久沒吃都算輸。每改一次多 10 秒。', '開始');
   fit();
 }
 

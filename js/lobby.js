@@ -34,7 +34,7 @@ let inView = true;
 
 const sync = () => sheep && (inView && !paused && !document.hidden ? sheep.play() : sheep.pause());
 
-/** 依目前頁面換底色，並讓羊的胖瘦反映出題進度 */
+/** 依目前頁面換底色，並讓羊的胖瘦反映許願進度 */
 export function setHero(key, fullness) {
   sceneKey = key;
   base = fullness;

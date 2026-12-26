@@ -353,7 +353,7 @@ export async function mockRequest(payload) {
     case 'submitWish': {
       const room = requireRoom();
       if (Number(room.config.phase) !== 1) {
-        throw new Error('抽籤階段已開始，出題表單目前已鎖定無法修改。');
+        throw new Error('抽籤階段已開始，許願表單目前已鎖定無法修改。');
       }
       const name = String(payload.name || '').trim();
       const pin = String(payload.pin || '').trim();
@@ -368,7 +368,7 @@ export async function mockRequest(payload) {
       if (user.pin && user.pin !== pin) {
         throw new Error('4 碼 PIN 錯誤！若忘記密碼或懷疑被別人誤選填寫，請洽主辦人一鍵無劇透重設。');
       }
-      user.editCount = user.pin ? (user.editCount || 0) + 1 : 0; // 首次出題算 0
+      user.editCount = user.pin ? (user.editCount || 0) + 1 : 0; // 首次許願算 0
       user.pin = pin;
       user.zhuyinPrompt = zCheck.value;
       user.hintWord = hCheck.value;
@@ -391,7 +391,7 @@ export async function mockRequest(payload) {
       const byName = mapByName(room.participants);
       const user = byName[name];
       if (!user) throw new Error('名單中找不到此名字。');
-      if (!user.pin) throw new Error('你尚未設定 PIN 並完成出題。');
+      if (!user.pin) throw new Error('你尚未設定 PIN 並完成許願。');
       if (user.pin !== pin) {
         throw new Error('4 碼 PIN 錯誤！若忘記密碼或懷疑被別人誤選填寫，請洽主辦人一鍵無劇透重設。');
       }
@@ -528,7 +528,7 @@ export async function mockRequest(payload) {
       }
 
       if (phase !== 1) {
-        throw new Error('已進入抽籤後階段，僅能重設 PIN 碼以保留原本題目與配對。');
+        throw new Error('已進入抽籤後階段，僅能重設 PIN 碼以保留原本願望與配對。');
       }
 
       target.pin = '';
@@ -579,7 +579,7 @@ export async function mockRequest(payload) {
       const missing = room.participants.filter((r) => !r.zhuyinPrompt || !r.hintWord);
       if (missing.length > 0) {
         throw new Error(
-          `尚有成員未完成出題：${missing.map((m) => m.name).join('、')}。請全員完成後再配對（模擬模式可點上方「一鍵全員模擬出題」）。`
+          `尚有成員未完成許願：${missing.map((m) => m.name).join('、')}。請全員完成後再配對（模擬模式可點上方「一鍵全員模擬許願」）。`
         );
       }
       const names = room.participants.map((r) => r.name);

@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#e32a1c" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141a4a" media="(prefers-color-scheme: dark)" />
   <title>吃肥肥 一年一度交換禮物</title>
-  <meta name="description" content="用注音出題、憑兩個字盲買、現場轉輪盤開獎。先餵飽這隻羊，再揪朋友來交換禮物。" />
+  <meta name="description" content="用注音許願、憑兩個字盲買、現場轉輪盤開獎。先餵飽這隻羊，再揪朋友來交換禮物。" />
 
   <!-- LINE / 社群分享預覽。正式上線後把 og:image 改成完整網址（https://你的網域/assets/og.png）預覽圖才會出現 -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="吃肥肥 一年一度交換禮物" />
-  <meta property="og:description" content="用注音出題、憑兩個字盲買、現場轉輪盤開獎。" />
+  <meta property="og:description" content="用注音許願、憑兩個字盲買、現場轉輪盤開獎。" />
   <meta property="og:image" content="https://misssssxie.github.io/chifeifei-gift/assets/og.png" />
   <meta property="og:locale" content="zh_TW" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -39,7 +39,7 @@
     <p><strong>試玩模式</strong> 主辦密碼 0405</p>
     <div class="demo-actions">
       <button type="button" id="demoSampleRoomBtn">逛示範團</button>
-      <button type="button" id="demoFillAllBtn">全員自動出題</button>
+      <button type="button" id="demoFillAllBtn">全員自動許願</button>
       <button type="button" id="demoJumpStageBtn">直接開獎</button>
       <button type="button" id="demoResetBtn">重置</button>
     </div>
@@ -71,7 +71,7 @@
 
       <div class="hero-left">
         <h1 id="heroEventTitle">吃肥肥 一年一度交換禮物</h1>
-        <p class="hero-sub" id="heroEventSubtitle">用注音出題，憑兩個字盲買，現場轉輪盤開獎。</p>
+        <p class="hero-sub" id="heroEventSubtitle">用注音許願，憑兩個字盲買，現場轉輪盤開獎。</p>
         <a class="btn btn-ink" id="heroCta" href="#createRoomCard">揪一團</a>
       </div>
       <div class="hero-right">
@@ -99,7 +99,7 @@
           <p class="guess-hint">提示 <span id="guessHint"></span></p>
           <div class="row">
             <button type="button" class="btn btn-ink" id="guessFlipBtn">翻答案</button>
-            <button type="button" class="btn btn-ghost" id="guessNextBtn">換一題</button>
+            <button type="button" class="btn btn-ghost" id="guessNextBtn">換一個</button>
           </div>
         </div>
       </section>
@@ -108,13 +108,13 @@
       <section class="acts" id="acts" aria-label="玩法三步驟">
         <article class="act act-1">
           <div class="act-art" aria-hidden="true"><i class="tile">ㄏ</i><i class="tile">ㄌ</i><i class="tile">ㄅ</i><i class="tile">ㄊ</i></div>
-          <h3>出題</h3>
+          <h3>許願</h3>
           <p>把想要的禮物寫成首注音，附上剛好兩個字的提示。</p>
         </article>
         <article class="act act-2">
           <div class="act-art" aria-hidden="true"><div class="packet"><i></i><b>肥</b></div></div>
           <h3>盲買</h3>
-          <p>抽籤後拆紅包，看著謎題去買。不知道對象是誰，也不能問。</p>
+          <p>抽籤後拆紅包，看著願望去買。不知道對象是誰，也不能問。</p>
         </article>
         <article class="act act-3">
           <div class="act-art" aria-hidden="true"><div class="mini-wheel"></div></div>
@@ -133,7 +133,7 @@
           <div class="madlib">
             <p>我們是 <span class="nb"><label><span class="sr">活動團名</span><input id="newEventTitle" class="blank" type="text" value="吃肥肥 一年一度交換禮物" placeholder="團名" autocomplete="off" /></label>，</span></p>
             <p>每人準備 <label><span class="sr">禮物預算</span><input id="newBudget" class="blank" type="text" value="NT$ 500 — 800" autocomplete="off" /></label> <span class="nb">的禮物，</span></p>
-            <p><label><span class="sr">出題截止時間</span><input id="newDeadline" class="blank" type="text" value="2027/01/15 23:59" autocomplete="off" /></label> <span class="nb">前出好題目，</span></p>
+            <p><label><span class="sr">許願截止時間</span><input id="newDeadline" class="blank" type="text" value="2027/01/15 23:59" autocomplete="off" /></label> <span class="nb">前許好願望，</span></p>
             <p><label><span class="sr">聚會開獎時間</span><input id="newPartyDate" class="blank" type="text" value="2027/01/23 (六) 18:30" autocomplete="off" /></label> <span class="nb">當面開獎。</span></p>
             <p>主辦密碼是 <span class="nb"><label><span class="sr">主辦人密碼，4 到 8 位數字</span><input id="newAdminPin" class="blank" type="text" inputmode="numeric" maxlength="8" value="0405" autocomplete="off" /></label>，</span>別說出去。</p>
           </div>
@@ -187,7 +187,7 @@
     <div id="roomStage" class="hidden">
       <dl id="eventMetaStrip" class="meta">
         <div><dt>預算</dt><dd id="metaBudget"></dd></div>
-        <div><dt>出題截止</dt><dd id="metaDeadline"></dd></div>
+        <div><dt>許願截止</dt><dd id="metaDeadline"></dd></div>
         <div><dt>開獎聚會</dt><dd id="metaPartyDate"></dd></div>
         <div><dt>進度</dt><dd id="metaProgress"></dd></div>
       </dl>
@@ -200,7 +200,7 @@
             <p class="wall-count" id="wallRevealCounter"></p>
             <div class="row">
               <button type="button" id="refreshWallBtn" class="btn btn-ghost btn-s">重新整理</button>
-              <button type="button" id="toggleStage3ReviewBtn" class="btn btn-ghost btn-s">我抽到哪一題？</button>
+              <button type="button" id="toggleStage3ReviewBtn" class="btn btn-ghost btn-s">我抽到什麼願望？</button>
             </div>
           </div>
         </header>
@@ -234,7 +234,7 @@
                 <button type="button" id="loginPinBtn" class="btn btn-ink"><span id="loginPinBtnText">確認</span></button>
               </div>
               <p id="loginPinError" class="err hidden" role="alert"></p>
-              <p class="hint">忘記 PIN 了？請主辦人幫你重設，不會看到你的題目。</p>
+              <p class="hint">忘記 PIN 了？請主辦人幫你重設，不會看到你的願望。</p>
             </div>
 
             <form id="wishForm" class="wish hidden" novalidate>
@@ -261,7 +261,7 @@
 
               <div class="wish-block" id="firstTimePinGroup">
                 <label class="q" for="setPinInput">設一組 4 碼 PIN</label>
-                <p class="hint">之後改題目、拆紅包都要用到。</p>
+                <p class="hint">之後改願望、拆紅包都要用到。</p>
                 <input id="setPinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" class="field pin" />
                 <p id="setPinError" class="err hidden" role="alert"></p>
               </div>
@@ -272,11 +272,11 @@
 
             <div id="wishSuccessCard" class="done hidden">
               <h3 class="q">吃下去了。</h3>
-              <p class="hint">等主辦人抽完籤，再回來這裡拆紅包。抽籤前還能改題目，但要先玩貪吃羊，撐過 <b id="nextEditSec">20</b> 秒才能改。每改一次多 10 秒。</p>
+              <p class="hint">等主辦人抽完籤，再回來這裡拆紅包。抽籤前還能改願望，但要先玩貪吃羊，撐過 <b id="nextEditSec">20</b> 秒才能改。每改一次多 10 秒。</p>
               <div id="savedZhuyinTiles" class="tiles"></div>
               <p class="done-hint">提示 <strong id="savedHintStamp"></strong></p>
               <div class="row">
-                <button type="button" id="editSavedWishBtn" class="btn btn-ghost">改題目</button>
+                <button type="button" id="editSavedWishBtn" class="btn btn-ghost">改願望</button>
                 <button type="button" id="switchMemberBtn" class="btn btn-ghost">換下一位</button>
               </div>
             </div>
@@ -312,7 +312,7 @@
           <div class="riddle-hint"><span>提示</span><div id="scrollHintDisplay" class="twin twin-l"></div></div>
           <p class="riddle-tip">先截圖，順便記下你的第一直覺。開獎那天要上台講。</p>
           <details class="own">
-            <summary>看我自己出的題目</summary>
+            <summary>看我自己許的願望</summary>
             <p>注音 <strong id="myOwnZhuyinText"></strong>　提示 <strong id="myOwnHintText"></strong></p>
           </details>
         </div>
@@ -347,7 +347,7 @@
         <section class="ad ad-phase">
           <h3>現在進行到</h3>
           <div class="seg">
-            <button type="button" class="phase-switch-btn" data-set-phase="1"><b>出題</b><span>開放填寫</span></button>
+            <button type="button" class="phase-switch-btn" data-set-phase="1"><b>許願</b><span>開放填寫</span></button>
             <button type="button" class="phase-switch-btn" data-set-phase="2"><b>盲買</b><span>開放拆紅包</span></button>
             <button type="button" class="phase-switch-btn" data-set-phase="3"><b>開獎</b><span>大螢幕輪盤</span></button>
           </div>
@@ -387,7 +387,7 @@
             <form id="adminSettingsForm" class="setup-form" novalidate>
               <label class="wide">團名<input id="setTitle" class="field" type="text" autocomplete="off" /></label>
               <label class="wide">每人預算<input id="setBudget" class="field" type="text" autocomplete="off" /></label>
-              <label>出題截止<input id="setDeadline" class="field" type="text" placeholder="待公布" autocomplete="off" /></label>
+              <label>許願截止<input id="setDeadline" class="field" type="text" placeholder="待公布" autocomplete="off" /></label>
               <label>開獎聚會<input id="setPartyDate" class="field" type="text" placeholder="待公布" autocomplete="off" /></label>
               <label class="wide">換主辦密碼（不換就留空）<input id="setAdminPin" class="field" type="text" inputmode="numeric" maxlength="8" placeholder="4 到 8 位數字" autocomplete="off" /></label>
               <p id="adminSettingsError" class="err hidden wide" role="alert"></p>
@@ -427,7 +427,7 @@
 
         <section class="ad ad-spoiler">
           <div class="ad-row"><h3>緊急明細</h3><button type="button" id="toggleSpoilerBtn" class="btn btn-danger btn-s">顯示明細</button></div>
-          <p class="hint">含所有人的 PIN、題目和配對，打開就會被劇透。</p>
+          <p class="hint">含所有人的 PIN、願望和配對，打開就會被劇透。</p>
           <div id="spoilerTableWrap" class="table-wrap hidden"></div>
         </section>
       </div>
@@ -490,7 +490,7 @@
 
         <div id="theaterFinaleCard" class="th-finale hidden">
           <h2>大家都<br />吃肥肥了</h2>
-          <p>所有謎題和答案都存好了，手機上隨時可以回味。</p>
+          <p>所有願望和答案都存好了，手機上隨時可以回味。</p>
           <button type="button" id="viewAllRevealedBtn" class="btn btn-ink btn-l">看全部結果</button>
         </div>
       </div>
@@ -507,7 +507,7 @@
     <div class="ask">
       <div id="confirmSheep"></div>
       <h2 id="identityConfirmTitle">你真的是<strong id="confirmTargetName"></strong>？</h2>
-      <p>送出後這個名字就會用你的 PIN 鎖住。選錯的話，請主辦人幫忙重設。之後想改題目，要先玩貪吃羊撐過 20 秒，每改一次再多 10 秒。</p>
+      <p>送出後這個名字就會用你的 PIN 鎖住。選錯的話，請主辦人幫忙重設。之後想改願望，要先玩貪吃羊撐過 20 秒，每改一次再多 10 秒。</p>
       <div class="row">
         <button type="button" id="confirmIdentitySubmitBtn" class="btn btn-ink"><span id="confirmIdentitySubmitText">是我本人</span></button>
         <button type="button" id="cancelIdentityConfirmBtn" class="btn btn-ghost">選錯了</button>
@@ -515,7 +515,7 @@
     </div>
   </div>
 
-  <!-- ============ 貪吃羊（改題目的懲罰） ============ -->
+  <!-- ============ 貪吃羊（改願望的懲罰） ============ -->
   <div id="gameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
     <div class="game">
       <div class="game-hud">
