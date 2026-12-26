@@ -9,6 +9,7 @@
  */
 
 import { callApi, IS_DEMO_MODE } from './api.js';
+import { startLoading } from './loading.js';
 import { DEMO_SAMPLE_ROOM_ID } from './mockServer.js';
 import {
   validateZhuyinPrompt,
@@ -118,8 +119,11 @@ async function init() {
 }
 
 async function loadBootstrap(isInitial = false) {
+  // 第一次載入有開場動畫擋著；動畫播完還沒好，才換小羊出來
+  let loaded = !isInitial, stop = null;
+  if (isInitial) state.intro.then(() => { if (!loaded) stop = startLoading('bootstrap'); });
   try {
-    const data = await callApi('bootstrap', { roomId: state.roomId });
+    const data = await callApi('bootstrap', { roomId: state.roomId }, { quiet: isInitial }).finally(() => { loaded = true; stop?.(); });
     const changed = !isInitial && Boolean(state.bootstrap?.hasRoom) !== Boolean(data.hasRoom);
     state.bootstrap = data;
     if (changed) await swapScene(() => applyBootstrap(data));
@@ -201,7 +205,7 @@ async function refreshRoom() {
   if (document.hidden || busy || !state.bootstrap?.hasRoom) return;
   const roomId = state.roomId;
   try {
-    const fresh = await callApi('bootstrap', { roomId });
+    const fresh = await callApi('bootstrap', { roomId }, { quiet: true });
     if (!fresh.hasRoom || roomId !== state.roomId) return;
     const before = Number(state.bootstrap.config.phase);
     const now = Number(fresh.config.phase);
@@ -251,7 +255,7 @@ function setupWallPolling() {
     state.wallPollTimer = setInterval(async () => {
       if ($('theaterOverlay').classList.contains('hidden')) {
         try {
-          const fresh = await callApi('bootstrap', { roomId: state.roomId });
+          const fresh = await callApi('bootstrap', { roomId: state.roomId }, { quiet: true });
           if (fresh.hasRoom) {
             state.bootstrap = fresh;
             renderRevealedWall();
@@ -923,7 +927,7 @@ async function handleOpenRedEnvelope() {
     roomId: state.roomId,
     name: state.loggedInUser.name,
     pin: state.verifiedPin
-  }).catch(() => {});
+  }, { quiet: true }).catch(() => {});
 
   if (state.loggedInUser?.assignment) {
     state.loggedInUser.assignment.openedEnvelope = true;
@@ -995,7 +999,7 @@ async function openAdminModal() {
       const fresh = await callApi('adminAuth', {
         roomId: state.roomId,
         adminPin: state.adminPin
-      });
+      }, { quiet: true });
       state.adminData = fresh;
       renderAdminDashboard();
     } catch (_) {}
@@ -1741,7 +1745,7 @@ async function handleBreakSealReveal() {
     const freshStage = await callApi('adminGetStageData', {
       roomId: state.roomId,
       adminPin: state.adminPin
-    });
+    }, { quiet: true });
     state.stageData = freshStage;
     $('theaterRevealedBadge').textContent = String(freshStage.revealed.length);
     $('theaterCounterText').textContent =

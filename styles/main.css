@@ -61,6 +61,19 @@ select.field { appearance: none; padding-right: 44px; background-image: url("dat
 .loader { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; background: var(--g-red); color: var(--white); clip-path: circle(150% at 50% 50%); transition: clip-path .8s cubic-bezier(.7, 0, .2, 1); }
 .loader.is-out { clip-path: circle(0 at 50% 60%); pointer-events: none; }
 html.is-booting { overflow: hidden; }
+
+/* 等試算表回應的小羊：羊原地跑，柵欄迎面來，剛好跳過去 */
+.baa { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 18px; background: rgba(20, 4, 9, .45); animation: baa-in .2s both; transition: opacity .2s; } .baa.hidden { display: none; } .baa.is-out { opacity: 0; pointer-events: none; }
+.baa-card { width: min(300px, 100%); padding: 20px 20px 22px; border-radius: 36px; background: #ffc91f; color: #2a0a12; text-align: center; animation: pop .5s var(--boing); } .baa-card p { min-height: 1.5em; font-size: 19px; font-weight: 700; line-height: 1.5; }
+.baa-field { position: relative; height: 158px; margin-bottom: 14px; overflow: hidden; border-radius: 22px; background: linear-gradient(#ff9fcb 78%, #e32a1c 78%); }
+.baa-sheep { position: absolute; left: 50%; bottom: 20px; width: 112px; margin-left: -56px; animation: baa-hop 1.15s infinite; } .baa-sheep .mini-sheep { display: block; width: 100%; overflow: visible; --leg: #2a0a12; }
+.baa .leg { transform-box: fill-box; transform-origin: 50% 0; animation: baa-leg .29s ease-in-out infinite alternate; } .baa .leg:nth-child(even) { animation-direction: alternate-reverse; }
+.baa-fence { position: absolute; bottom: 20px; left: 6px; width: 34px; height: 34px; background: linear-gradient(#fff, #fff) 4px 0 / 8px 100% no-repeat, linear-gradient(#fff, #fff) 22px 0 / 8px 100% no-repeat, linear-gradient(#fff, #fff) 0 7px / 100% 6px no-repeat, linear-gradient(#fff, #fff) 0 20px / 100% 6px no-repeat; animation: baa-fence 1.15s linear infinite; }
+@keyframes baa-in { from { opacity: 0; } }
+@keyframes baa-hop { 0%, 22% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 27% { transform: scale(1.06, .9); transform-origin: 50% 100%; } 52% { transform: translateY(-36px) rotate(-5deg); animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 77% { transform: scale(1.08, .88); transform-origin: 50% 100%; } 86%, 100% { transform: none; } }
+@keyframes baa-leg { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+@keyframes baa-fence { from { transform: translateX(270px); } to { transform: translateX(-50px); } }
+@media (prefers-color-scheme: dark) { .baa { background: rgba(5, 7, 26, .55); } .baa-card { background: #222a72; color: #fff6e6; } .baa-field { background: linear-gradient(#0a0e2b 78%, #ff9fcb 78%); } .baa-sheep .mini-sheep { --leg: #d98aa6; } }
 /* 先出現注音，再選成國字；每個字佔的寬度跟著長出來，整行會自己往左讓位 */
 .boot-w { display: flex; align-items: center; height: 1.16em; font-size: clamp(92px, 21vw, 270px); line-height: 1.16; font-weight: 300; color: var(--pink); animation: boot-fat .75s var(--boing) 2.05s forwards; }
 .bw { position: relative; width: 0; height: 1.16em; overflow: hidden; text-align: center; animation: boot-w .3s var(--out) calc(.4s + var(--k) * .54s) forwards; }

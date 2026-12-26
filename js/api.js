@@ -4,6 +4,7 @@
  */
 
 import { mockRequest } from './mockServer.js';
+import { startLoading } from './loading.js';
 
 const urlParams = new URLSearchParams(window.location.search);
 const cfg = window.CHIFEIFEI_CONFIG || {};
@@ -12,7 +13,17 @@ const gasUrl = String(cfg.GAS_WEB_APP_URL || '').trim();
 export const IS_DEMO_MODE =
   Boolean(cfg.FORCE_DEMO_MODE) || urlParams.get('demo') === '1' || !gasUrl;
 
-export async function callApi(action, params = {}) {
+/** quiet：背景更新用，不要跳出等待的小羊 */
+export async function callApi(action, params = {}, { quiet = false } = {}) {
+  const stop = quiet ? null : startLoading(action);
+  try {
+    return await send(action, params);
+  } finally {
+    stop?.();
+  }
+}
+
+async function send(action, params) {
   const payload = { action, ...params };
 
   if (IS_DEMO_MODE) {
